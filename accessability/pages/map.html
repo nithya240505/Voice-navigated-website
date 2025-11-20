@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Accessibility Map - AccessAbility</title>
+  <link rel="stylesheet" href="../styles/main.css" />
+  <link rel="stylesheet" href="../styles/accessibility.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Open+Dyslexic&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    /* Voice Navigation Styles */
+    .voice-navigation-active {
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      background: #4a90e2;
+      color: white;
+      padding: 10px 15px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      z-index: 1000;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+      animation: pulse 2s infinite;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .voice-navigation-inactive {
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      background: #666;
+      color: white;
+      padding: 10px 15px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      z-index: 1000;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+    .voice-command-help {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: white;
+      border: 2px solid #4a90e2;
+      border-radius: 10px;
+      padding: 15px;
+      max-width: 300px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      z-index: 1000;
+      display: none;
+    }
+    .voice-command-help h4 {
+      margin: 0 0 10px 0;
+      color: #4a90e2;
+    }
+    .voice-command-help ul {
+      margin: 0;
+      padding-left: 20px;
+    }
+    .voice-command-help li {
+      margin: 5px 0;
+      font-size: 0.9rem;
+    }
+    .close-help {
+      position: absolute;
+      top: 5px;
+      right: 10px;
+      background: none;
+      border: none;
+      font-size: 1.2rem;
+      cursor: pointer;
+      color: #666;
+    }
+    .map-commands {
+      background: #e8f4ff;
+      border-left: 4px solid #4a90e2;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 4px;
+    }
+    .voice-control-btn {
+      background: rgba(255,255,255,0.2);
+      border: 1px solid rgba(255,255,255,0.3);
+      color: white;
+      padding: 4px 8px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .voice-control-btn:hover {
+      background: rgba(255,255,255,0.3);
+    }
+    .voice-toggle-container {
+      position: fixed;
+      top: 70px;
+      right: 20px;
+      z-index: 1000;
+    }
+    .voice-toggle-btn {
+      background: #4a90e2;
+      color: white;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+      transition: all 0.3s ease;
+    }
+    .voice-toggle-btn:hover {
+      background: #357abd;
+      transform: translateY(-2px);
+    }
+    .voice-toggle-btn.off {
+      background: #666;
+    }
+    .voice-toggle-btn.off:hover {
+      background: #555;
+    }
+    .map-voice-indicator {
+      position: fixed;
+      top: 120px;
+      right: 20px;
+      background: #4a90e2;
+      color: white;
+      padding: 8px 12px;
+      border-radius: 15px;
+      font-size: 0.8rem;
+      z-index: 1000;
+      display: none;
+    }
+    .spacebar-indicator {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.8);
+      color: white;
+      padding: 10px 20px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      z-index: 1000;
+      display: none;
+    }
+    .debug-console {
+      position: fixed;
+      bottom: 10px;
+      left: 10px;
+      background: #f8f9fa;
+      border: 1px solid #ddd;
+      padding: 10px;
+      border-radius: 5px;
+      max-width: 300px;
+      max-height: 200px;
+      overflow-y: auto;
+      font-size: 12px;
+      z-index: 1000;
+      display: none;
+    }
+
+    /* High Contrast Mode Styles */
+    .high-contrast {
+      background: #000 !important;
+      color: #fff !important;
+    }
+    .high-contrast .search-filter-bar,
+    .high-contrast .places-sidebar,
+    .high-contrast .place-card {
+      background: #000 !important;
+      color: #fff !important;
+      border: 2px solid #ffff00 !important;
+    }
+    .high-contrast .search-input,
+    .high-contrast .category-btn {
+      background: #000 !important;
+      color: #fff !important;
+      border: 2px solid #ffff00 !important;
+    }
+    .high-contrast .btn {
+      background: #ffff00 !important;
+      color: #000 !important;
+      border: 2px solid #ffff00 !important;
+    }
+    .high-contrast .category-btn.active {
+      background: #ffff00 !important;
+      color: #000 !important;
+    }
+
+    /* Dyslexic Font Mode */
+    .dyslexic-font {
+      font-family: 'Open Dyslexic', Arial, sans-serif !important;
+      letter-spacing: 1px;
+      line-height: 1.6;
+    }
+
+    /* Focus indicators */
+    .search-input:focus,
+    .category-btn:focus,
+    .btn:focus {
+      outline: 3px solid #4a90e2;
+      outline-offset: 2px;
+    }
+
+    /* Reduced motion support */
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* Map specific styles */
+    #main-content {
+      max-width: 1400px;
+      margin: 2rem auto;
+      padding: 0 2rem;
+      display: grid;
+      grid-template-columns: 1fr 400px;
+      gap: 2rem;
+    }
+
+    h2 {
+      color: white;
+      font-size: 2.5rem;
+      text-align: center;
+      margin: 2rem 0;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+    }
+
+    .search-filter-bar {
+      background: white;
+      padding: 1.5rem;
+      border-radius: 20px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+      margin-bottom: 1rem;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .search-input {
+      flex: 1;
+      padding: 1rem;
+      border: 2px solid #f0f0f0;
+      border-radius: 12px;
+      font-size: 1rem;
+      min-width: 250px;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: #FF6B6B;
+      box-shadow: 0 0 0 3px rgba(255,107,107,0.1);
+    }
+
+    .btn-current-location {
+      padding: 1rem 1.5rem;
+      background: linear-gradient(135deg, #4ECDC4 0%, #45B7AA 100%);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .category-filter {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .category-btn {
+      padding: 0.8rem 1.5rem;
+      border: 2px solid #e0e0e0;
+      background: #f8f8f8;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s;
+    }
+
+    .category-btn.active {
+      background: linear-gradient(135deg, #FF6B6B 0%, #4ECDC4 100%);
+      color: white;
+      border-color: transparent;
+    }
+
+    #map {
+      height: 600px;
+      border-radius: 20px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+      overflow: hidden;
+    }
+
+    .places-sidebar {
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+      padding: 1.5rem;
+      max-height: 800px;
+      overflow-y: auto;
+    }
+
+    .place-card {
+      background: #f8f8f8;
+      border-radius: 16px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+      cursor: pointer;
+      transition: all 0.3s;
+      border-left: 5px solid #FF6B6B;
+    }
+
+    .place-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    }
+
+    .place-card h3 {
+      font-size: 1.1rem;
+      margin-bottom: 0.5rem;
+      color: #333;
+    }
+
+    .place-category {
+      font-size: 0.8rem;
+      color: #666;
+      margin-bottom: 0.5rem;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .place-rating {
+      color: #FFB800;
+      font-weight: bold;
+    }
+
+    .no-places {
+      text-align: center;
+      color: #999;
+      font-size: 1.1rem;
+      padding: 3rem 1rem;
+    }
+
+    @media (max-width: 992px) {
+      #main-content { grid-template-columns: 1fr; }
+      .places-sidebar { max-height: 400px; }
+    }
+
+    /* Custom marker styles */
+    .hotel-marker {
+      background-color: #FF6B6B;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      border: 3px solid white;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+    }
+
+    .hospital-marker {
+      background-color: #4ECDC4;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      border: 3px solid white;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+    }
+
+    .restroom-marker {
+      background-color: #FFE66D;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      border: 3px solid white;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+    }
+
+    .custom-popup {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      min-width: 200px;
+    }
+
+    .popup-title {
+      font-weight: bold;
+      font-size: 1.1rem;
+      margin-bottom: 5px;
+      color: #333;
+    }
+
+    .popup-category {
+      font-size: 0.8rem;
+      color: #666;
+      margin-bottom: 5px;
+      text-transform: uppercase;
+    }
+
+    .popup-rating {
+      color: #FFB800;
+      font-weight: bold;
+    }
+
+    /* Jobs.html style additions */
+    .job-form, .apply-form { margin: 2rem 0; padding: 1.5rem; background: white; border-radius: 12px; box-shadow: var(--shadow-sm); }
+    .job-input { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ddd; border-radius: 8px; }
+    .job-list { display: flex; flex-direction: column; gap: 1.5rem; }
+    .job { background: white; padding: 1.5rem; border-radius: 12px; box-shadow: var(--shadow-sm); }
+    .job-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .job-actions { display: flex; gap: 1rem; margin-top: 12px; }
+    .action-btn { background: none; border: none; font-size: 1.2rem; cursor: pointer; }
+    .comments { margin-top: 1rem; padding-left: 2rem; border-left: 2px solid #eee; }
+    .comment { margin: 8px 0; font-size: 0.9rem; }
+    .comment-input { display: flex; gap: 8px; margin-top: 12px; }
+    .comment-input input { flex: 1; padding: 8px; border: 1px solid #ddd; border-radius: 6px; }
+    .comment-input button { padding: 8px 16px; }
+    .apply-success { background: #d4edda; color: #155724; padding: 1rem; border-radius: 8px; margin: 1rem 0; display: none; }
+    .job-actions button {
+      padding: 8px 12px;
+      border-radius: 6px;
+    }
+
+    .liked {
+      color: blue;
+      font-weight: bold;
+    }
+
+    .disliked {
+      color: red;
+      font-weight: bold;
+    }
+    .comments-section {
+      margin-top: 1rem;
+      padding-left: 1rem;
+      border-left: 2px solid #ddd;
+    }
+
+    .comment {
+      margin-bottom: 6px;
+    }
+
+    .comment-input {
+      margin-top: 10px;
+      display: flex;
+      gap: 6px;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.5);
+    }
+
+    .modal-content {
+      background-color: white;
+      margin: 5% auto;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+      max-width: 600px;
+      position: relative;
+    }
+
+    .close-modal {
+      position: absolute;
+      top: 15px;
+      right: 20px;
+      font-size: 1.5rem;
+      cursor: pointer;
+      background: none;
+      border: none;
+    }
+
+    .btn {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s;
+    }
+
+    .btn-primary {
+      background: #4a90e2;
+      color: white;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 2px solid #4a90e2;
+      color: #4a90e2;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+
+    .speech-feedback {
+      position: fixed;
+      bottom: 10px;
+      right: 10px;
+      background: #4a90e2;
+      color: white;
+      padding: 10px 15px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      z-index: 1000;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Accessibility Bar -->
+  <div id="accessibility-controls" class="accessibility-bar">
+    <button id="read-aloud-toggle" class="accessibility-btn">Read Aloud</button>
+    <button id="pause-read" class="accessibility-btn">Pause</button>
+    <button id="resume-read" class="accessibility-btn">Resume</button>
+    <button id="voice-command-toggle" class="accessibility-btn">Voice Commands</button>
+    <button id="font-toggle" class="accessibility-btn">Dyslexic Font</button>
+    <button id="high-contrast-toggle" class="accessibility-btn">High Contrast</button>
+    
+  </div>
+
+  <!-- Spacebar Indicator -->
+  <div id="spacebar-indicator" class="spacebar-indicator">
+    Press Spacebar to read page content
+  </div>
+
+  <!-- Map Voice Navigation Indicator -->
+  <div id="map-voice-indicator" class="map-voice-indicator">
+    🎤 Map Voice Active
+  </div>
+
+  <!-- Voice Navigation Indicator -->
+  <div id="voice-navigation-indicator" class="voice-navigation-active" style="display: none;">
+    <span>🎤 Map Voice Navigation Active</span>
+    <button class="voice-control-btn" onclick="stopMapVoiceNavigation()">Turn Off</button>
+  </div>
+
+  <div id="voice-navigation-inactive" class="voice-navigation-inactive" style="display: none;">
+    <span>🔇 Voice Navigation Off</span>
+    <button class="voice-control-btn" onclick="startMapVoiceNavigation()">Turn On</button>
+  </div>
+
+  <!-- Voice Toggle Button -->
+  <div class="voice-toggle-container">
+    <button id="voice-toggle-btn" class="voice-toggle-btn" onclick="toggleMapVoiceNavigation()">
+      🎤 Turn On Map Voice
+    </button>
+  </div>
+
+  <!-- Voice Command Help -->
+  <div id="voice-command-help" class="voice-command-help">
+    <button class="close-help" onclick="toggleHelp()">×</button>
+    <h4>Map Voice Commands</h4>
+    <div class="map-commands">
+      <strong>Map Navigation:</strong>
+      <ul>
+        <li><strong>"Find hotels"</strong> - Show accessible hotels</li>
+        <li><strong>"Find hospitals"</strong> - Show accessible hospitals</li>
+        <li><strong>"Find restrooms"</strong> - Show accessible restrooms</li>
+        <li><strong>"Show all"</strong> - Show all accessible places</li>
+        <li><strong>"My location"</strong> - Center map on your location</li>
+        <li><strong>"Search [location]"</strong> - Search for a location</li>
+        <li><strong>"Zoom in"</strong> - Zoom in on the map</li>
+        <li><strong>"Zoom out"</strong> - Zoom out on the map</li>
+      </ul>
+    </div>
+    <strong>General Commands:</strong>
+    <ul>
+      <li><strong>"Go home"</strong> - Return to home page</li>
+      <li><strong>"Help"</strong> - Show this help</li>
+      <li><strong>"Stop map"</strong> - Stop map navigation</li>
+      <li><strong>"Turn off voice"</strong> - Turn off voice navigation</li>
+      <li><strong>"Turn on voice"</strong> - Turn on voice navigation</li>
+    </ul>
+    <div class="map-commands">
+      <strong>Keyboard Shortcut:</strong>
+      <ul>
+        <li><strong>Press Spacebar</strong> - Read page content</li>
+        <li><strong>Press Spacebar 3 times</strong> - Toggle Voice Navigation</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Debug Console -->
+  <div id="debug-console" class="debug-console"></div>
+
+  <!-- Navigation -->
+  <nav class="main-nav">
+    <div class="nav-container">
+      <h1 class="logo">AccessAbility</h1>
+      <ul class="nav-menu">
+        <li><a href="../index.html" class="nav-link">Home</a></li>
+        <li><a href="community.html" class="nav-link">Community</a></li>
+        <li><a href="jobs.html" class="nav-link">Jobs</a></li>
+        <li><a href="map.html" class="nav-link">Accessibility Map</a></li>
+        <li><a href="schemes.html" class="nav-link">Government Schemes</a></li>
+        <li><a href="learning.html" class="nav-link">Learning Resources</a></li>
+      </ul>
+      <div class="auth-buttons">
+        <button id="logout-btn" class="btn btn-outline">Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <h2>Find Accessible Places Near You</h2>
+
+  <div id="main-content">
+    <div>
+      <div class="search-filter-bar">
+        <div class="search-row">
+          <input type="text" id="location-input" class="search-input" placeholder="Enter city or address (e.g., Mumbai, Delhi)" />
+          <button id="current-location-btn" class="btn-current-location">Use My Location</button>
+        </div>
+
+        <div class="category-filter">
+          <button class="category-btn active" data-category="all">All</button>
+          <button class="category-btn" data-category="hotel">Hotels</button>
+          <button class="category-btn" data-category="hospital">Hospitals</button>
+          <button class="category-btn" data-category="restroom">Washrooms</button>
+        </div>
+      </div>
+      <div id="map"></div>
+    </div>
+
+    <div class="places-sidebar">
+      <h3 style="margin-bottom: 1rem; color: #333;">Nearby Accessible Places</h3>
+      <div id="places-list">
+        <p class="no-places">Enter a location or use current location to see places</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    // Debug function
+    function debugLog(message) {
+      console.log(message);
+      const debugConsole = document.getElementById('debug-console');
+      if (debugConsole) {
+        debugConsole.innerHTML += `<div>${new Date().toLocaleTimeString()}: ${message}</div>`;
+        debugConsole.scrollTop = debugConsole.scrollHeight;
+      }
+    }
+
+    // Show debug console (remove in production)
+    document.getElementById('debug-console').style.display = 'block';
+    debugLog('Page loaded');
+
+    // Voice Navigation State
+    let mapVoice = {
+      active: false,
+      speechQueue: [],
+      isSpeaking: false,
+      recognition: null,
+      isListening: false,
+      spacebarCount: 0,
+      spacebarTimer: null
+    };
+
+    // Check if user is logged in
+    function checkAuth() {
+      // For demo purposes, create a mock user if none exists
+      if (!localStorage.getItem('currentUser')) {
+        localStorage.setItem('currentUser', JSON.stringify({
+          name: 'Demo User',
+          email: 'demo@example.com'
+        }));
+      }
+      return JSON.parse(localStorage.getItem('currentUser'));
+    }
+
+    // Logout functionality
+    document.getElementById('logout-btn').addEventListener('click', function() {
+      localStorage.removeItem('currentUser');
+      localStorage.removeItem('mapVoiceEnabled');
+      window.location.href = '../index.html';
+    });
+
+    // NEW: Spacebar single press for reading content
+    function setupSpacebarShortcut() {
+      document.addEventListener('keydown', function(event) {
+        if (event.code === 'Space') {
+          event.preventDefault();
+          
+          clearTimeout(mapVoice.spacebarTimer);
+          mapVoice.spacebarCount++;
+          
+          // Single spacebar press - read content
+          if (mapVoice.spacebarCount === 1) {
+            document.getElementById('spacebar-indicator').style.display = 'block';
+            document.getElementById('spacebar-indicator').textContent = 'Reading page content...';
+            
+            // Read the page content
+            readPageContent();
+            
+            setTimeout(() => {
+              document.getElementById('spacebar-indicator').style.display = 'none';
+            }, 3000);
+          }
+          
+          // Triple spacebar press - toggle voice navigation
+          if (mapVoice.spacebarCount === 3) {
+            if (mapVoice.active) {
+              stopMapVoiceNavigation();
+            } else {
+              startMapVoiceNavigation();
+            }
+            mapVoice.spacebarCount = 0;
+            document.getElementById('spacebar-indicator').style.display = 'none';
+          }
+          
+          mapVoice.spacebarTimer = setTimeout(() => {
+            mapVoice.spacebarCount = 0;
+            document.getElementById('spacebar-indicator').style.display = 'none';
+          }, 1000);
+        }
+      });
+    }
+
+    // NEW: Function to read page content
+    function readPageContent() {
+      const mainContent = document.getElementById('main-content');
+      const pageTitle = document.querySelector('h2').textContent;
+      const searchBar = document.querySelector('.search-filter-bar');
+      const sidebar = document.querySelector('.places-sidebar h3');
+      
+      let content = `${pageTitle}. `;
+      content += `This page helps you find accessible places near you. `;
+      content += `You can search for locations, filter by categories like hotels, hospitals, and restrooms, and view them on the map. `;
+      content += `The sidebar shows nearby accessible places. `;
+      
+      // Add current places information if available
+      const placesList = document.getElementById('places-list');
+      const placeCards = placesList.querySelectorAll('.place-card');
+      if (placeCards.length > 0) {
+        content += `Currently showing ${placeCards.length} accessible places. `;
+        placeCards.forEach((card, index) => {
+          if (index < 3) { // Read first 3 places only
+            const title = card.querySelector('h3').textContent;
+            const category = card.querySelector('.place-category').textContent;
+            content += `${title} - ${category}. `;
+          }
+        });
+        if (placeCards.length > 3) {
+          content += `and ${placeCards.length - 3} more places. `;
+        }
+      } else {
+        content += `No places currently displayed. Enter a location or use your current location to find accessible places. `;
+      }
+      
+      content += `Press spacebar three times to toggle voice navigation for hands-free control.`;
+      
+      mapSpeak(content);
+    }
+
+    // VOICE NAVIGATION FUNCTIONS
+
+    function startMapVoiceNavigation() {
+      debugLog('Starting Map voice navigation...');
+      
+      mapVoice.active = true;
+      
+      // Update UI
+      document.getElementById('voice-navigation-indicator').style.display = 'flex';
+      document.getElementById('voice-navigation-inactive').style.display = 'none';
+      document.getElementById('map-voice-indicator').style.display = 'block';
+      document.getElementById('voice-toggle-btn').textContent = '🔇 Turn Off Map Voice';
+      document.getElementById('voice-toggle-btn').classList.remove('off');
+      
+      localStorage.setItem('mapVoiceEnabled', 'true');
+      
+      setTimeout(() => {
+        startMapVoiceRecognition();
+        mapSpeak("Welcome to the AccessAbility map! I will help you find accessible places. Say 'find hotels', 'find hospitals', or 'find restrooms' to filter places. Say 'my location' to center the map on your location, or 'help' for all commands.");
+      }, 1000);
+    }
+
+    function stopMapVoiceNavigation() {
+      debugLog('Stopping Map voice navigation...');
+      mapVoice.active = false;
+      
+      stopMapVoiceRecognition();
+      
+      document.getElementById('voice-navigation-indicator').style.display = 'none';
+      document.getElementById('voice-navigation-inactive').style.display = 'flex';
+      document.getElementById('map-voice-indicator').style.display = 'none';
+      document.getElementById('voice-toggle-btn').textContent = '🎤 Turn On Map Voice';
+      document.getElementById('voice-toggle-btn').classList.add('off');
+      
+      localStorage.setItem('mapVoiceEnabled', 'false');
+      
+      mapSpeak("Map voice navigation stopped.");
+    }
+
+    function toggleMapVoiceNavigation() {
+      if (mapVoice.active) {
+        stopMapVoiceNavigation();
+      } else {
+        startMapVoiceNavigation();
+      }
+    }
+
+    // Voice Recognition
+    function startMapVoiceRecognition() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        debugLog('Speech recognition not supported');
+        mapSpeak("Speech recognition is not supported in your browser.");
+        return;
+      }
+
+      stopMapVoiceRecognition();
+
+      mapVoice.recognition = new SpeechRecognition();
+      mapVoice.recognition.continuous = true;
+      mapVoice.recognition.interimResults = false;
+      mapVoice.recognition.lang = 'en-US';
+
+      mapVoice.recognition.onstart = function() {
+        debugLog('Map voice recognition started');
+        mapVoice.isListening = true;
+      };
+
+      mapVoice.recognition.onresult = function(event) {
+        const transcript = event.results[event.results.length - 1][0].transcript.toLowerCase().trim();
+        debugLog('Voice heard: ' + transcript);
+        
+        if (mapVoice.active && !mapVoice.isSpeaking) {
+          processMapVoiceCommand(transcript);
+        }
+      };
+
+      mapVoice.recognition.onerror = function(event) {
+        debugLog('Voice recognition error: ' + event.error);
+        
+        if (event.error === 'not-allowed') {
+          mapSpeak("Microphone permission denied. Please allow microphone access for voice commands.");
+          return;
+        }
+        
+        setTimeout(() => {
+          if (mapVoice.active && !mapVoice.isSpeaking) {
+            debugLog('Restarting voice recognition after error');
+            startMapVoiceRecognition();
+          }
+        }, 3000);
+      };
+
+      mapVoice.recognition.onend = function() {
+        debugLog('Voice recognition ended');
+        mapVoice.isListening = false;
+        
+        setTimeout(() => {
+          if (mapVoice.active && !mapVoice.isSpeaking && !mapVoice.recognition) {
+            debugLog('Restarting voice recognition');
+            startMapVoiceRecognition();
+          }
+        }, 1000);
+      };
+
+      try {
+        mapVoice.recognition.start();
+        debugLog('Voice recognition start attempted');
+      } catch (error) {
+        debugLog('Error starting voice recognition: ' + error);
+        
+        setTimeout(() => {
+          if (mapVoice.active) {
+            startMapVoiceRecognition();
+          }
+        }, 2000);
+      }
+    }
+
+    function stopMapVoiceRecognition() {
+      if (mapVoice.recognition) {
+        try {
+          mapVoice.recognition.onend = null;
+          mapVoice.recognition.stop();
+          debugLog('Voice recognition stopped');
+        } catch (error) {
+          debugLog('Error stopping voice recognition: ' + error);
+        }
+        mapVoice.recognition = null;
+      }
+      mapVoice.isListening = false;
+    }
+
+    // Process voice commands
+    function processMapVoiceCommand(command) {
+      if (!mapVoice.active) return false;
+      
+      debugLog('Processing command: ' + command);
+      
+      // Regular navigation commands
+      switch(command) {
+        case 'find hotels':
+        case 'show hotels':
+        case 'hotels':
+          document.querySelector('.category-btn[data-category="hotel"]').click();
+          mapSpeak("Showing accessible hotels on the map.");
+          return true;
+          
+        case 'find hospitals':
+        case 'show hospitals':
+        case 'hospitals':
+          document.querySelector('.category-btn[data-category="hospital"]').click();
+          mapSpeak("Showing accessible hospitals on the map.");
+          return true;
+          
+        case 'find restrooms':
+        case 'show restrooms':
+        case 'restrooms':
+        case 'washrooms':
+          document.querySelector('.category-btn[data-category="restroom"]').click();
+          mapSpeak("Showing accessible restrooms on the map.");
+          return true;
+          
+        case 'show all':
+        case 'all places':
+        case 'all':
+          document.querySelector('.category-btn[data-category="all"]').click();
+          mapSpeak("Showing all accessible places on the map.");
+          return true;
+          
+        case 'my location':
+        case 'current location':
+        case 'where am i':
+          document.getElementById('current-location-btn').click();
+          mapSpeak("Centering map on your current location.");
+          return true;
+          
+        case 'zoom in':
+        case 'zoom closer':
+          if (map) {
+            map.zoomIn();
+            mapSpeak("Zooming in on the map.");
+          }
+          return true;
+          
+        case 'zoom out':
+        case 'zoom farther':
+          if (map) {
+            map.zoomOut();
+            mapSpeak("Zooming out on the map.");
+          }
+          return true;
+          
+        case 'help':
+        case 'commands':
+          toggleHelp();
+          mapSpeak("Showing available voice commands");
+          return true;
+          
+        case 'stop map':
+        case 'stop navigation':
+        case 'exit map':
+        case 'turn off voice':
+          stopMapVoiceNavigation();
+          return true;
+          
+        case 'turn on voice':
+          startMapVoiceNavigation();
+          return true;
+
+        // NEW: Go Home command
+        case 'go home':
+        case 'home':
+        case 'main page':
+        case 'home page':
+          mapSpeak("Going to home page.");
+          stopMapVoiceNavigation();
+          setTimeout(() => {
+            window.location.href = "../index.html";
+          }, 1000);
+          return true;
+          
+        default:
+          // Handle search commands
+          if (command.startsWith('search ') || command.startsWith('find ')) {
+            const searchTerm = command.replace(/^(search|find)\s+/, '');
+            document.getElementById('location-input').value = searchTerm;
+            fetchPlaces(searchTerm, currentCategory);
+            mapSpeak(`Searching for accessible places in ${searchTerm}.`);
+            return true;
+          }
+          
+          debugLog('Unknown command: ' + command);
+          return false;
+      }
+    }
+
+    // Speech function
+    function mapSpeak(text) {
+      if (!('speechSynthesis' in window)) return;
+      
+      debugLog('Speaking: ' + text);
+      
+      if (window.speechSynthesis.speaking) {
+        window.speechSynthesis.cancel();
+      }
+      
+      stopMapVoiceRecognition();
+      
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.rate = 0.9;
+      utterance.pitch = 1;
+      utterance.volume = 0.8;
+      
+      mapVoice.isSpeaking = true;
+      
+      utterance.onstart = function() {
+        debugLog('Speech started');
+      };
+      
+      utterance.onend = function() {
+        debugLog('Speech ended');
+        mapVoice.isSpeaking = false;
+        
+        setTimeout(() => {
+          if (mapVoice.active && !mapVoice.isSpeaking) {
+            startMapVoiceRecognition();
+          }
+        }, 500);
+      };
+      
+      utterance.onerror = function(event) {
+        debugLog('Speech error: ' + event.error);
+        mapVoice.isSpeaking = false;
+        
+        setTimeout(() => {
+          if (mapVoice.active && !mapVoice.isSpeaking) {
+            startMapVoiceRecognition();
+          }
+        }, 500);
+      };
+      
+      setTimeout(() => {
+        window.speechSynthesis.speak(utterance);
+      }, 100);
+    }
+
+    function toggleHelp() {
+      const help = document.getElementById('voice-command-help');
+      help.style.display = help.style.display === 'block' ? 'none' : 'block';
+    }
+
+    // ACCESSIBILITY FEATURES
+
+    // High Contrast Mode
+    function toggleHighContrast() {
+      document.body.classList.toggle('high-contrast');
+      const isEnabled = document.body.classList.contains('high-contrast');
+      localStorage.setItem('highContrast', isEnabled);
+      mapSpeak(isEnabled ? "High contrast mode enabled" : "High contrast mode disabled");
+    }
+
+    // Dyslexic Font Mode
+    function toggleDyslexicFont() {
+      document.body.classList.toggle('dyslexic-font');
+      const isEnabled = document.body.classList.contains('dyslexic-font');
+      localStorage.setItem('dyslexicFont', isEnabled);
+      mapSpeak(isEnabled ? "Dyslexic font enabled" : "Dyslexic font disabled");
+    }
+
+    // Zoom functionality
+    let currentZoom = 100;
+    function zoomIn() {
+      currentZoom += 10;
+      document.body.style.zoom = currentZoom + '%';
+      mapSpeak(`Zoom level ${currentZoom} percent`);
+    }
+
+    function zoomOut() {
+      currentZoom = Math.max(50, currentZoom - 10);
+      document.body.style.zoom = currentZoom + '%';
+      mapSpeak(`Zoom level ${currentZoom} percent`);
+    }
+
+    function resetZoom() {
+      currentZoom = 100;
+      document.body.style.zoom = '100%';
+      mapSpeak("Zoom reset to normal");
+    }
+
+    // Read aloud functionality
+    function readAloud() {
+      readPageContent();
+    }
+
+    function pauseReading() {
+      window.speechSynthesis.pause();
+      mapSpeak("Reading paused");
+    }
+
+    function resumeReading() {
+      window.speechSynthesis.resume();
+      mapSpeak("Reading resumed");
+    }
+
+    // Setup accessibility event listeners
+    function setupAccessibilityListeners() {
+      // High contrast toggle
+      document.getElementById('high-contrast-toggle').addEventListener('click', toggleHighContrast);
+      
+      // Dyslexic font toggle
+      document.getElementById('font-toggle').addEventListener('click', toggleDyslexicFont);
+      
+      // Zoom controls
+      document.getElementById('zoom-in').addEventListener('click', zoomIn);
+      document.getElementById('zoom-out').addEventListener('click', zoomOut);
+      document.getElementById('reset-zoom').addEventListener('click', resetZoom);
+      
+      // Read aloud controls
+      document.getElementById('read-aloud-toggle').addEventListener('click', readAloud);
+      document.getElementById('pause-read').addEventListener('click', pauseReading);
+      document.getElementById('resume-read').addEventListener('click', resumeReading);
+      
+      // Voice commands toggle
+      document.getElementById('voice-command-toggle').addEventListener('click', function() {
+        if (mapVoice.active) {
+          stopMapVoiceNavigation();
+        } else {
+          startMapVoiceNavigation();
+        }
+      });
+    }
+
+    // Restore user preferences
+    function restorePreferences() {
+      if (localStorage.getItem('highContrast') === 'true') {
+        document.body.classList.add('high-contrast');
+      }
+      if (localStorage.getItem('dyslexicFont') === 'true') {
+        document.body.classList.add('dyslexic-font');
+      }
+      if (localStorage.getItem('mapVoiceEnabled') === 'true') {
+        startMapVoiceNavigation();
+      }
+    }
+
+    // MAP FUNCTIONALITY
+    let map, markerGroup, userLocationMarker;
+    const placesList = document.getElementById("places-list");
+    let allPlaces = [];
+    let currentCategory = "all";
+
+    // Function to get marker color based on category
+    function getMarkerColor(category) {
+      switch(category) {
+        case 'hotel': return '#FF6B6B';
+        case 'hospital': return '#4ECDC4';
+        case 'restroom': return '#FFE66D';
+        default: return '#FF6B6B';
+      }
+    }
+
+    // Function to create custom icon
+    function createCustomIcon(category) {
+      const color = getMarkerColor(category);
+      return L.divIcon({
+        className: 'custom-marker',
+        html: `<div style="background-color: ${color}; border-radius: 50%; width: 20px; height: 20px; border: 3px solid white; box-shadow: 0 2px 5px rgba(0,0,0,0.3);"></div>`,
+        iconSize: [20, 20],
+        iconAnchor: [10, 10]
+      });
+    }
+
+    function initMap(lat = 20.5937, lng = 78.9629) {
+      if (map) map.remove();
+      map = L.map('map').setView([lat, lng], 13);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap'
+      }).addTo(map);
+      markerGroup = L.layerGroup().addTo(map);
+    }
+
+    async function fetchPlaces(location = "", category = "all") {
+      try {
+        // For demo purposes, we'll use mock data
+        const mockPlaces = [
+          {
+            _id: '1',
+            placeName: 'Accessible Hotel Mumbai',
+            category: 'hotel',
+            address: '123 Main Street, Mumbai',
+            averageRating: 4.5,
+            reviews: [{}, {}, {}, {}, {}],
+            lat: 19.0760,
+            lng: 72.8777
+          },
+          {
+            _id: '2',
+            placeName: 'City General Hospital',
+            category: 'hospital',
+            address: '456 Medical Road, Mumbai',
+            averageRating: 4.2,
+            reviews: [{}, {}, {}, {}],
+            lat: 19.0760,
+            lng: 72.8777
+          },
+          {
+            _id: '3',
+            placeName: 'Central Station Restroom',
+            category: 'restroom',
+            address: 'Near Central Station, Mumbai',
+            averageRating: 3.8,
+            reviews: [{}, {}, {}],
+            lat: 19.0760,
+            lng: 72.8777
+          }
+        ];
+        
+        // Filter by category if needed
+        let filteredPlaces = mockPlaces;
+        if (category !== "all") {
+          filteredPlaces = mockPlaces.filter(place => place.category === category);
+        }
+        
+        allPlaces = filteredPlaces;
+        displayPlaces(filteredPlaces);
+        plotMarkers(filteredPlaces);
+      } catch (err) {
+        placesList.innerHTML = `<p class="no-places">Failed to load places. Try again.</p>`;
+      }
+    }
+
+    function displayPlaces(places) {
+      if (!places || places.length === 0) {
+        placesList.innerHTML = `<p class="no-places">No accessible places found in this area yet.</p>`;
+        return;
+      }
+
+      placesList.innerHTML = places.map(place => `
+        <div class="place-card" onclick="openPlaceDetails('${place._id}')">
+          <div class="place-category">${place.category.toUpperCase()}</div>
+          <h3>${place.placeName}</h3>
+          <p style="font-size:0.9rem; color:#666; margin:0.5rem 0;">${place.address || 'Address not listed'}</p>
+          <div>
+            <span class="place-rating">⭐ ${place.averageRating || 'No ratings'}</span>
+            <span style="float:right; font-size:0.8rem; color:#999;">
+              ${place.reviews?.length || 0} reviews
+            </span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function plotMarkers(places) {
+      markerGroup.clearLayers();
+      places.forEach(place => {
+        if (place.lat && place.lng) {
+          const customIcon = createCustomIcon(place.category);
+          
+          const marker = L.marker([place.lat, place.lng], { icon: customIcon })
+            .addTo(markerGroup)
+            .bindPopup(`
+              <div class="custom-popup">
+                <div class="popup-title">${place.placeName}</div>
+                <div class="popup-category">${place.category.toUpperCase()}</div>
+                <div class="popup-rating">⭐ ${place.averageRating || 'No ratings'}</div>
+                <p style="margin: 5px 0; font-size: 0.9rem;">${place.address || 'Address not listed'}</p>
+                <button onclick="openPlaceDetails('${place._id}')" style="background: #FF6B6B; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer;">View Details</button>
+              </div>
+            `);
+          
+          // Add hover effect
+          marker.on('mouseover', function() {
+            this.openPopup();
+          });
+        }
+      });
+    }
+
+    function openPlaceDetails(id) {
+      // For demo purposes, just show an alert
+      alert(`Opening details for place with ID: ${id}`);
+      // In a real implementation, you would navigate to a details page
+      // window.location.href = `place-details.html?id=${id}`;
+    }
+
+    // Function to reverse geocode coordinates to address
+    async function reverseGeocode(lat, lng) {
+      try {
+        const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`);
+        const data = await response.json();
+        return data.display_name || `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+      } catch (error) {
+        console.error('Reverse geocoding failed:', error);
+        return `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+      }
+    }
+
+    document.getElementById("current-location-btn").addEventListener("click", async () => {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(async (pos) => {
+          const { latitude, longitude } = pos.coords;
+          
+          // Update the location input with the current location
+          const address = await reverseGeocode(latitude, longitude);
+          document.getElementById("location-input").value = address;
+          
+          // Initialize map with current location
+          initMap(latitude, longitude);
+          
+          // Add user location marker
+          if (userLocationMarker) {
+            map.removeLayer(userLocationMarker);
+          }
+          userLocationMarker = L.marker([latitude, longitude])
+            .addTo(map)
+            .bindPopup("You are here")
+            .openPopup();
+          
+          // Fetch places based on current location
+          fetchPlaces(address, currentCategory);
+        }, () => alert("Location access denied."));
+      }
+    });
+
+    document.getElementById("location-input").addEventListener("keypress", e => {
+      if (e.key === "Enter") {
+        const query = e.target.value.trim();
+        if (query) fetchPlaces(query, currentCategory);
+      }
+    });
+
+    document.querySelectorAll(".category-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".category-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentCategory = btn.dataset.category;
+        const location = document.getElementById("location-input").value.trim();
+        fetchPlaces(location, currentCategory);
+      });
+    });
+
+    // Initialize when page loads
+    document.addEventListener('DOMContentLoaded', function() {
+      const user = checkAuth();
+      if (user) {
+        debugLog('User authenticated: ' + user.name);
+        
+        setupSpacebarShortcut();
+        setupAccessibilityListeners();
+        restorePreferences();
+        
+        // Add help toggle button
+        const helpBtn = document.createElement('button');
+        helpBtn.textContent = 'Map Voice Help';
+        helpBtn.className = 'btn btn-outline';
+        helpBtn.style.position = 'fixed';
+        helpBtn.style.bottom = '20px';
+        helpBtn.style.left = '20px';
+        helpBtn.style.zIndex = '1000';
+        helpBtn.onclick = toggleHelp;
+        document.body.appendChild(helpBtn);
+        
+        // Initialize map
+        initMap();
+        fetchPlaces();
+        
+        debugLog('Page initialization complete');
+      }
+    });
+  </script>
+</body>
+</html>

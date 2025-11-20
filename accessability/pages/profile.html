@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Profile - AccessAbility</title>
+    <link rel="stylesheet" href="../styles/main.css" />
+    <link rel="stylesheet" href="../styles/accessibility.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Open+Dyslexic&display=swap" rel="stylesheet" />
+    <style>
+        /* Profile Container */
+        .profile-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Profile Header */
+        .profile-header {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e0e0e0;
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid #4a90e2;
+        }
+
+        .profile-info h1 {
+            margin: 0 0 10px 0;
+            color: #333;
+            font-size: 2em;
+        }
+
+        .profile-info .job-title {
+            font-size: 1.2em;
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        .profile-stats {
+            display: flex;
+            gap: 20px;
+            margin-top: 15px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #4a90e2;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        /* Profile Sections */
+        .profile-section {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e0e0e0;
+        }
+
+        .profile-section h2 {
+            margin: 0 0 20px 0;
+            color: #333;
+            font-size: 1.4em;
+            border-bottom: 2px solid #4a90e2;
+            padding-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .section-edit-btn {
+            background: #4a90e2;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.3s;
+            display: none;
+        }
+
+        .section-edit-btn:hover {
+            background: #357abd;
+        }
+
+        .section-content {
+            line-height: 1.6;
+        }
+
+        /* Edit Form Styles */
+        .edit-form {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #4a90e2;
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+        }
+
+        .skills-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .skill-tag {
+            background: #e3f2fd;
+            color: #1976d2;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.95em;
+            border: 1px solid #bbdefb;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .remove-skill {
+            background: none;
+            border: none;
+            color: #1976d2;
+            cursor: pointer;
+            font-weight: bold;
+            padding: 0;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .remove-skill:hover {
+            background: #bbdefb;
+        }
+
+        .radio-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .radio-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 6px;
+            transition: background-color 0.2s;
+        }
+
+        .radio-label:hover {
+            background: #f5f5f5;
+        }
+
+        .radio-label input[type="radio"] {
+            margin: 0;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: flex-end;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        /* Avatar Upload */
+        .avatar-upload {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .avatar-preview {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #e0e0e0;
+        }
+
+        .upload-btn {
+            background: #f5f5f5;
+            border: 2px dashed #ccc;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .upload-btn:hover {
+            border-color: #4a90e2;
+            background: #e3f2fd;
+        }
+
+        /* Skills Input */
+        .skills-input-container {
+            position: relative;
+        }
+
+        .add-skill-btn {
+            background: #4a90e2;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 10px;
+            font-weight: 500;
+        }
+
+        .add-skill-btn:hover {
+            background: #357abd;
+        }
+
+        /* Voice Edit Status */
+        .voice-edit-status {
+            background: #f8f9fa;
+            border: 2px solid #4a90e2;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .voice-status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .pulse-animation {
+            width: 12px;
+            height: 12px;
+            background: #4a90e2;
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.95); opacity: 0.7; }
+            50% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(0.95); opacity: 0.7; }
+        }
+
+        .voice-edit-preview {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+            border: 1px solid #ddd;
+        }
+
+        .voice-edit-preview div {
+            margin: 5px 0;
+            padding: 3px 0;
+        }
+
+        /* Voice Edit Mode Selection */
+        .voice-edit-mode {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin: 30px 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            border: 2px solid #4a90e2;
+            text-align: center;
+            display: none;
+        }
+
+        .voice-edit-mode h2 {
+            color: #4a90e2;
+            margin-bottom: 20px;
+        }
+
+        .mode-options {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin: 30px 0;
+        }
+
+        .mode-option {
+            flex: 1;
+            max-width: 300px;
+            padding: 30px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .mode-option:hover {
+            border-color: #4a90e2;
+            transform: translateY(-5px);
+        }
+
+        .mode-option.selected {
+            border-color: #4a90e2;
+            background: #e3f2fd;
+        }
+
+        .mode-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+
+        .mode-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .mode-description {
+            color: #666;
+            line-height: 1.5;
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin: 30px 0;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .profile-header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .profile-stats {
+                justify-content: center;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .avatar-upload {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .form-actions {
+                flex-direction: column;
+            }
+
+            .mode-options {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .mode-option {
+                width: 100%;
+                max-width: none;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+
+        /* Edit Mode Active */
+        .edit-mode-active .section-content {
+            display: none;
+        }
+
+        .edit-mode-active .edit-form {
+            display: block;
+        }
+
+        .edit-mode-active .section-edit-btn {
+            display: inline-block;
+        }
+
+        /* Voice Edit Active */
+        .voice-edit-active .voice-edit-status {
+            display: block;
+        }
+
+        .voice-edit-active .voice-edit-mode {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <!-- Accessibility Controls -->
+    <div id="accessibility-controls" class="accessibility-bar">
+        <button id="read-aloud-toggle" class="accessibility-btn" aria-label="Toggle Read Aloud">
+            🔊 Read Aloud
+        </button>
+        <button id="pause-read" class="accessibility-btn" aria-label="Pause Read Aloud">⏸️ Pause</button>
+        <button id="resume-read" class="accessibility-btn" aria-label="Resume Read Aloud">▶️ Resume</button>
+        <button id="voice-command-toggle" class="accessibility-btn" aria-label="Toggle Voice Commands">
+            🎤 Voice Commands
+        </button>
+        <button id="font-toggle" class="accessibility-btn" aria-label="Toggle Dyslexic Font">
+            🔤 Dyslexic Font
+        </button>
+        <button id="high-contrast-toggle" class="accessibility-btn" aria-label="Toggle High Contrast">
+            🎨 High Contrast
+        </button>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="main-nav" role="navigation">
+        <div class="nav-container">
+            <h1 class="logo">AccessAbility</h1>
+            <ul class="nav-menu">
+                <li><a href="../index.html" class="nav-link">Home</a></li>
+                <li><a href="community.html" class="nav-link">Community</a></li>
+                <li><a href="jobs.html" class="nav-link">Jobs</a></li>
+                <li><a href="map.html" class="nav-link">Accessibility Map</a></li>
+                <li><a href="schemes.html" class="nav-link">Government Schemes</a></li>
+                <li><a href="learning.html" class="nav-link">Learning Resources</a></li>
+                <li><a href="profile.html" class="nav-link active">👤 Profile</a></li>
+            </ul>
+            <div class="auth-buttons">
+                <div id="user-nav" class="user-nav">
+                    <button id="logout-btn" class="btn btn-outline">Logout</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main id="main-content">
+        <div class="profile-container">
+            <!-- Voice Edit Status Panel -->
+            <div id="voice-edit-status" class="voice-edit-status">
+                <div class="voice-status-indicator">
+                    <span class="pulse-animation"></span>
+                    <span id="voice-status-text">Voice Edit Active - </span>
+                    <span id="current-field-name">-</span>
+                </div>
+                <div class="voice-edit-preview">
+                    <div>Current Field: <span id="preview-current-field">-</span></div>
+                    <div>Current Value: <span id="preview-current-value">-</span></div>
+                    <div>New Value: <span id="preview-new-value">-</span></div>
+                </div>
+                <button id="cancel-voice-edit" class="btn btn-outline btn-small">Cancel Voice Edit</button>
+            </div>
+
+            <!-- Voice Edit Mode Selection -->
+            <div id="voice-edit-mode" class="voice-edit-mode">
+                <h2>🎤 Voice Edit Mode</h2>
+                <p>Choose how you want to edit your profile using voice commands</p>
+                
+                <div class="mode-options">
+                    <div class="mode-option" data-mode="sequential">
+                        <div class="mode-icon">🔢</div>
+                        <div class="mode-title">Sequential Edit</div>
+                        <div class="mode-description">
+                            I'll guide you through all profile fields one by one. Perfect if you want to review and update everything systematically.
+                        </div>
+                    </div>
+                    
+                    <div class="mode-option" data-mode="specific">
+                        <div class="mode-icon">🎯</div>
+                        <div class="mode-title">Specific Field Edit</div>
+                        <div class="mode-description">
+                            Choose which specific fields you want to update. Great for quick changes to particular sections of your profile.
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-actions">
+                    <button id="start-voice-edit" class="btn btn-primary">Start Voice Edit</button>
+                    <button id="cancel-mode-selection" class="btn btn-outline">Cancel</button>
+                </div>
+            </div>
+
+            <!-- Profile Header -->
+            <div class="profile-header">
+                <div>
+                    <img id="profile-avatar" src="../assets/default-avatar.png" alt="Profile picture" class="profile-avatar">
+                    <div class="avatar-upload" style="display: none;" id="avatar-upload-section">
+                        <input type="file" id="avatar-upload" accept="image/*" style="display: none;">
+                        <button type="button" id="upload-avatar-btn" class="upload-btn">📷 Upload New Photo</button>
+                        <p><small>Recommended: 400x400 pixels, JPG or PNG format</small></p>
+                    </div>
+                </div>
+                <div class="profile-info">
+                    <h1 id="profile-fullname">Loading...</h1>
+                    <div class="job-title" id="profile-jobtitle"></div>
+                    <div class="profile-stats">
+                        <div class="stat-item">
+                            <div class="stat-value" id="profile-connections">0</div>
+                            <div class="stat-label">Connections</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="profile-posts">0</div>
+                            <div class="stat-label">Posts</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="profile-views">0</div>
+                            <div class="stat-label">Profile Views</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="profile-section">
+                <h2>Quick Actions</h2>
+                <div class="action-buttons">
+                    <button id="manual-edit-btn" class="btn btn-outline">✏️ Manual Edit</button>
+                    <button id="voice-edit-btn" class="btn btn-primary">🎤 Voice Edit</button>
+                    <button id="save-profile-btn" class="btn btn-primary" style="display: none;">💾 Save Changes</button>
+                    <button id="cancel-edit-btn" class="btn btn-outline" style="display: none;">❌ Cancel Edit</button>
+                </div>
+            </div>
+
+            <!-- About Section -->
+            <div class="profile-section">
+                <h2>
+                    About Me
+                    <button class="section-edit-btn" data-section="about">✏️ Edit</button>
+                </h2>
+                <div class="section-content" id="about-content">
+                    <p id="profile-about">Loading...</p>
+                </div>
+                <div class="edit-form" id="about-edit-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="edit-fullname">Full Name *</label>
+                            <input type="text" id="edit-fullname" name="fullname" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="edit-jobtitle">Job Title</label>
+                            <input type="text" id="edit-jobtitle" name="jobtitle" placeholder="Your current role or profession">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-about">About Me</label>
+                        <textarea id="edit-about" name="about" placeholder="Tell us about yourself, your experiences, and what you're passionate about..."></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Professional Details -->
+            <div class="profile-section">
+                <h2>
+                    Professional Details
+                    <button class="section-edit-btn" data-section="professional">✏️ Edit</button>
+                </h2>
+                <div class="section-content" id="professional-content">
+                    <p><strong>Education:</strong> <span id="profile-education">Loading...</span></p>
+                    <p><strong>Job Seeking Status:</strong> <span id="profile-jobseeking">Loading...</span></p>
+                    <p><strong>Experience:</strong> <span id="profile-experience">Loading...</span></p>
+                </div>
+                <div class="edit-form" id="professional-edit-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="edit-education">Education Level</label>
+                            <select id="edit-education" name="education">
+                                <option value="">Select Education Level</option>
+                                <option value="highschool">High School</option>
+                                <option value="diploma">Diploma</option>
+                                <option value="bachelors">Bachelor's Degree</option>
+                                <option value="masters">Master's Degree</option>
+                                <option value="phd">PhD</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Job Seeking Status *</label>
+                            <div class="radio-group">
+                                <label class="radio-label">
+                                    <input type="radio" name="job-seeking" value="active" required>
+                                    <span>Actively looking for opportunities</span>
+                                </label>
+                                <label class="radio-label">
+                                    <input type="radio" name="job-seeking" value="open" required>
+                                    <span>Open to opportunities</span>
+                                </label>
+                                <label class="radio-label">
+                                    <input type="radio" name="job-seeking" value="not-looking" required>
+                                    <span>Not currently looking</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-experience">Work Experience</label>
+                        <textarea id="edit-experience" name="experience" placeholder="Describe your work experience, previous roles, achievements, and career progression..."></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Disabilities -->
+            <div class="profile-section">
+                <h2>
+                    Disabilities / Conditions
+                    <button class="section-edit-btn" data-section="disabilities">✏️ Edit</button>
+                </h2>
+                <div class="section-content" id="disabilities-content">
+                    <p id="profile-disabilities">Loading...</p>
+                </div>
+                <div class="edit-form" id="disabilities-edit-form">
+                    <div class="form-group">
+                        <label for="edit-disabilities">Select your disabilities or conditions</label>
+                        <select id="edit-disabilities" name="disabilities" multiple size="4">
+                            <option value="visual">Visual Impairment</option>
+                            <option value="hearing">Hearing Impairment</option>
+                            <option value="mobility">Mobility Impairment</option>
+                            <option value="cognitive">Cognitive Disability</option>
+                            <option value="speech">Speech Disability</option>
+                            <option value="autism">Autism Spectrum</option>
+                            <option value="none">No Disability</option>
+                            <option value="other">Other</option>
+                        </select>
+                        <small>Hold Ctrl/Cmd to select multiple options</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Skills & Expertise -->
+            <div class="profile-section">
+                <h2>
+                    Skills & Expertise
+                    <button class="section-edit-btn" data-section="skills">✏️ Edit</button>
+                </h2>
+                <div class="section-content" id="skills-content">
+                    <div class="skills-list" id="profile-skills-list"></div>
+                </div>
+                <div class="edit-form" id="skills-edit-form">
+                    <div class="form-group">
+                        <label for="edit-skills">Add your skills</label>
+                        <div class="skills-input-container">
+                            <input type="text" id="edit-skills" name="skills" placeholder="Type a skill and press Enter">
+                            <small>Press Enter after typing each skill to add it</small>
+                        </div>
+                        <div class="skills-list" id="edit-skills-list"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="main-footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>AccessAbility</h3>
+                <p>Creating inclusive spaces for everyone to connect, learn, and grow.</p>
+            </div>
+            <div class="footer-section">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="../index.html">Home</a></li>
+                    <li><a href="community.html">Community</a></li>
+                    <li><a href="jobs.html">Job Board</a></li>
+                    <li><a href="map.html">Accessibility Map</a></li>
+                    <li><a href="profile.html">My Profile</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Support</h4>
+                <ul>
+                    <li><a href="#">Help Center</a></li>
+                    <li><a href="#">Accessibility Guide</a></li>
+                    <li><a href="#">Contact Us</a></li>
+                    <li><a href="#">Feedback</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2025 AccessAbility. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Speech Feedback -->
+    <div id="speech-feedback" class="speech-feedback" aria-live="polite"></div>
+
+    <!-- Scripts -->
+    <script src="../scripts/main.js"></script>
+    <script src="../scripts/speech.js"></script>
+    <script src="../scripts/voice-edit.js"></script>
+    <script>
+        // User data
+        let currentUser = null;
+        let userSkills = [];
+        let isEditMode = false;
+        let selectedVoiceMode = null;
+
+        // Load user profile data
+        function loadProfileData() {
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                populateProfileData();
+            } else {
+                // Redirect to login if no user
+                console.log('No user found, redirecting to login');
+                window.location.href = '../index.html';
+            }
+        }
+
+        // Populate profile with user data
+        function populateProfileData() {
+            if (!currentUser) return;
+
+            // Basic info
+            document.getElementById('profile-fullname').textContent = currentUser.fullname || 'Not provided';
+            document.getElementById('profile-jobtitle').textContent = currentUser.jobtitle || 'No job title provided';
+            document.getElementById('profile-about').textContent = currentUser.about || 'No information provided';
+            
+            // Professional info
+            document.getElementById('profile-education').textContent = formatEducation(currentUser.education);
+            document.getElementById('profile-jobseeking').textContent = formatJobSeeking(currentUser.jobSeeking);
+            document.getElementById('profile-experience').textContent = currentUser.experience || 'No experience provided';
+            
+            // Disabilities
+            document.getElementById('profile-disabilities').textContent = formatDisabilities(currentUser.disabilities);
+            
+            // Skills
+            userSkills = currentUser.skills || [];
+            updateSkillsDisplay();
+            
+            // Stats
+            document.getElementById('profile-connections').textContent = currentUser.connections || 0;
+            document.getElementById('profile-posts').textContent = currentUser.posts || 0;
+            document.getElementById('profile-views').textContent = currentUser.profileViews || 0;
+            
+            // Avatar
+            if (currentUser.avatar) {
+                document.getElementById('profile-avatar').src = currentUser.avatar;
+            }
+        }
+
+        // Format education level for display
+        function formatEducation(education) {
+            if (!education) return 'Not provided';
+            
+            const educationMap = {
+                'highschool': 'High School',
+                'diploma': 'Diploma',
+                'bachelors': "Bachelor's Degree",
+                'masters': "Master's Degree",
+                'phd': 'PhD',
+                'other': 'Other'
+            };
+            
+            return educationMap[education] || education;
+        }
+
+        // Format job seeking status for display
+        function formatJobSeeking(status) {
+            if (!status) return 'Not specified';
+            
+            const statusMap = {
+                'active': 'Actively looking for opportunities',
+                'open': 'Open to opportunities',
+                'not-looking': 'Not currently looking'
+            };
+            
+            return statusMap[status] || status;
+        }
+
+        // Format disabilities for display
+        function formatDisabilities(disabilities) {
+            if (!disabilities || disabilities.length === 0) return 'Not specified';
+            
+            const disabilityMap = {
+                'visual': 'Visual Impairment',
+                'hearing': 'Hearing Impairment',
+                'mobility': 'Mobility Impairment',
+                'cognitive': 'Cognitive Disability',
+                'speech': 'Speech Disability',
+                'autism': 'Autism Spectrum',
+                'none': 'No Disability',
+                'other': 'Other'
+            };
+            
+            return disabilities.map(d => disabilityMap[d] || d).join(', ');
+        }
+
+        // Update skills display
+        function updateSkillsDisplay() {
+            const skillsList = document.getElementById('profile-skills-list');
+            skillsList.innerHTML = '';
+            
+            if (userSkills.length === 0) {
+                skillsList.innerHTML = '<p>No skills added yet</p>';
+                return;
+            }
+            
+            userSkills.forEach(skill => {
+                const skillTag = document.createElement('span');
+                skillTag.className = 'skill-tag';
+                skillTag.textContent = skill;
+                skillsList.appendChild(skillTag);
+            });
+        }
+
+        // Update skills list in edit form
+        function updateSkillsEditList() {
+            const skillsList = document.getElementById('edit-skills-list');
+            skillsList.innerHTML = '';
+            userSkills.forEach(skill => {
+                const skillTag = document.createElement('span');
+                skillTag.className = 'skill-tag';
+                skillTag.innerHTML = `${skill} <button type="button" class="remove-skill" onclick="removeSkill('${skill}')">×</button>`;
+                skillsList.appendChild(skillTag);
+            });
+        }
+
+        // Add skill function
+        function addSkill(skill) {
+            const trimmedSkill = skill.trim();
+            if (trimmedSkill && !userSkills.includes(trimmedSkill)) {
+                userSkills.push(trimmedSkill);
+                updateSkillsEditList();
+                document.getElementById('edit-skills').value = '';
+            }
+        }
+
+        // Remove skill function
+        function removeSkill(skill) {
+            userSkills = userSkills.filter(s => s !== skill);
+            updateSkillsEditList();
+        }
+
+        // Show edit form for a section
+        function showEditForm(section) {
+            // Hide all edit forms first
+            document.querySelectorAll('.edit-form').forEach(form => {
+                form.style.display = 'none';
+            });
+            
+            // Hide all section contents
+            document.querySelectorAll('.section-content').forEach(content => {
+                content.style.display = 'none';
+            });
+            
+            // Show the selected edit form
+            document.getElementById(`${section}-edit-form`).style.display = 'block';
+            
+            // Populate the form with current data
+            populateEditForm(section);
+        }
+
+        // Populate edit form with current data
+        function populateEditForm(section) {
+            if (!currentUser) return;
+            
+            switch(section) {
+                case 'about':
+                    document.getElementById('edit-fullname').value = currentUser.fullname || '';
+                    document.getElementById('edit-jobtitle').value = currentUser.jobtitle || '';
+                    document.getElementById('edit-about').value = currentUser.about || '';
+                    break;
+                    
+                case 'professional':
+                    document.getElementById('edit-education').value = currentUser.education || '';
+                    document.getElementById('edit-experience').value = currentUser.experience || '';
+                    
+                    // Set job seeking status
+                    if (currentUser.jobSeeking) {
+                        document.querySelector(`input[name="job-seeking"][value="${currentUser.jobSeeking}"]`).checked = true;
+                    }
+                    break;
+                    
+                case 'disabilities':
+                    const disabilitiesSelect = document.getElementById('edit-disabilities');
+                    Array.from(disabilitiesSelect.options).forEach(option => {
+                        option.selected = currentUser.disabilities && currentUser.disabilities.includes(option.value);
+                    });
+                    break;
+                    
+                case 'skills':
+                    updateSkillsEditList();
+                    break;
+            }
+        }
+
+        // Enable manual edit mode
+        function enableManualEditMode() {
+            isEditMode = true;
+            document.body.classList.add('edit-mode-active');
+            document.getElementById('manual-edit-btn').style.display = 'none';
+            document.getElementById('voice-edit-btn').style.display = 'none';
+            document.getElementById('save-profile-btn').style.display = 'inline-block';
+            document.getElementById('cancel-edit-btn').style.display = 'inline-block';
+        }
+
+        // Disable manual edit mode
+        function disableManualEditMode() {
+            isEditMode = false;
+            document.body.classList.remove('edit-mode-active');
+            document.getElementById('manual-edit-btn').style.display = 'inline-block';
+            document.getElementById('voice-edit-btn').style.display = 'inline-block';
+            document.getElementById('save-profile-btn').style.display = 'none';
+            document.getElementById('cancel-edit-btn').style.display = 'none';
+            
+            // Hide all edit forms and show content
+            document.querySelectorAll('.edit-form').forEach(form => {
+                form.style.display = 'none';
+            });
+            document.querySelectorAll('.section-content').forEach(content => {
+                content.style.display = 'block';
+            });
+        }
+
+        // Show voice edit mode selection
+        function showVoiceEditModeSelection() {
+            document.body.classList.add('voice-edit-active');
+            document.getElementById('voice-edit-mode').style.display = 'block';
+            
+            // Reset mode selection
+            selectedVoiceMode = null;
+            document.querySelectorAll('.mode-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+        }
+
+        // Hide voice edit mode selection
+        function hideVoiceEditModeSelection() {
+            document.body.classList.remove('voice-edit-active');
+            document.getElementById('voice-edit-mode').style.display = 'none';
+        }
+
+        // Start voice edit with selected mode
+        function startVoiceEditWithMode() {
+            if (!selectedVoiceMode) {
+                alert('Please select a voice edit mode first.');
+                return;
+            }
+            
+            hideVoiceEditModeSelection();
+            
+            // Set the edit mode for voice edit
+            if (typeof window.setVoiceEditMode === 'function') {
+                window.setVoiceEditMode(selectedVoiceMode);
+            }
+            
+            // Start voice edit
+            if (typeof window.startVoiceEdit === 'function') {
+                window.startVoiceEdit();
+            }
+        }
+
+        // Save profile data
+        function saveProfileData() {
+            if (!currentUser) return;
+            
+            const profileData = {
+                fullname: document.getElementById('edit-fullname').value || currentUser.fullname,
+                jobtitle: document.getElementById('edit-jobtitle').value || currentUser.jobtitle,
+                about: document.getElementById('edit-about').value || currentUser.about,
+                education: document.getElementById('edit-education').value || currentUser.education,
+                experience: document.getElementById('edit-experience').value || currentUser.experience,
+                disabilities: Array.from(document.getElementById('edit-disabilities').selectedOptions).map(opt => opt.value) || currentUser.disabilities,
+                jobSeeking: document.querySelector('input[name="job-seeking"]:checked')?.value || currentUser.jobSeeking,
+                skills: userSkills || currentUser.skills,
+                // Preserve existing data
+                posts: currentUser.posts,
+                connections: currentUser.connections,
+                profileViews: currentUser.profileViews,
+                memberSince: currentUser.memberSince,
+                lastActive: 'Just now',
+                contributions: currentUser.contributions,
+                avatar: currentUser.avatar
+            };
+
+            // Update current user
+            currentUser = { ...currentUser, ...profileData };
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            
+            // Update display
+            populateProfileData();
+            
+            // Disable edit mode
+            disableManualEditMode();
+            
+            // Show success message
+            alert('✅ Profile updated successfully!');
+        }
+
+        // Handle logout function
+        function handleLogout() {
+            console.log('Logout initiated');
+            
+            // Clear all user data from localStorage
+            localStorage.removeItem('currentUser');
+            localStorage.removeItem('autoVoiceEdit');
+            
+            console.log('User data cleared from localStorage');
+            
+            // Redirect to home page
+            window.location.href = '../index.html';
+        }
+
+        // Check for auto voice edit
+        function checkAutoVoiceEdit() {
+            const autoVoiceEdit = localStorage.getItem('autoVoiceEdit');
+            const urlParams = new URLSearchParams(window.location.search);
+            const voiceParam = urlParams.get('voice');
+            
+            console.log('Auto voice edit check:', { autoVoiceEdit, voiceParam });
+            
+            if (autoVoiceEdit === 'true' || voiceParam === 'true') {
+                console.log('Auto-starting voice edit on profile page');
+                localStorage.removeItem('autoVoiceEdit');
+                
+                // Wait for page to fully load
+                setTimeout(() => {
+                    showVoiceEditModeSelection();
+                }, 2000);
+            }
+        }
+
+        // Initialize when DOM is loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Profile page loaded');
+            
+            // Load profile data
+            loadProfileData();
+            
+            // Check for auto voice edit
+            checkAutoVoiceEdit();
+            
+            // Manual edit button
+            document.getElementById('manual-edit-btn').addEventListener('click', enableManualEditMode);
+            
+            // Voice edit button
+            document.getElementById('voice-edit-btn').addEventListener('click', showVoiceEditModeSelection);
+            
+            // Save button
+            document.getElementById('save-profile-btn').addEventListener('click', saveProfileData);
+            
+            // Cancel edit button
+            document.getElementById('cancel-edit-btn').addEventListener('click', disableManualEditMode);
+            
+            // Edit section buttons
+            document.querySelectorAll('.section-edit-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const section = this.getAttribute('data-section');
+                    showEditForm(section);
+                });
+            });
+            
+            // Voice edit mode selection
+            document.querySelectorAll('.mode-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    // Remove selection from all options
+                    document.querySelectorAll('.mode-option').forEach(opt => {
+                        opt.classList.remove('selected');
+                    });
+                    
+                    // Add selection to clicked option
+                    this.classList.add('selected');
+                    selectedVoiceMode = this.getAttribute('data-mode');
+                });
+            });
+            
+            // Start voice edit button
+            document.getElementById('start-voice-edit').addEventListener('click', startVoiceEditWithMode);
+            
+            // Cancel mode selection button
+            document.getElementById('cancel-mode-selection').addEventListener('click', hideVoiceEditModeSelection);
+            
+            // Skills input
+            const skillsInput = document.getElementById('edit-skills');
+            if (skillsInput) {
+                skillsInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        addSkill(this.value);
+                    }
+                });
+            }
+            
+            // Avatar upload
+            const uploadAvatarBtn = document.getElementById('upload-avatar-btn');
+            const avatarUpload = document.getElementById('avatar-upload');
+            if (uploadAvatarBtn && avatarUpload) {
+                uploadAvatarBtn.addEventListener('click', function() {
+                    avatarUpload.click();
+                });
+                
+                avatarUpload.addEventListener('change', function(e) {
+                    const file = e.target.files[0];
+                    if (file) {
+                        const reader = new FileReader();
+                        reader.onload = function(e) {
+                            document.getElementById('profile-avatar').src = e.target.result;
+                            // Save to user data
+                            currentUser.avatar = e.target.result;
+                            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                        };
+                        reader.readAsDataURL(file);
+                    }
+                });
+            }
+            
+            // Logout button - UPDATED WITH WORKING LOGOUT
+            const logoutBtn = document.getElementById('logout-btn');
+            if (logoutBtn) {
+                console.log('Logout button found, attaching event listener');
+                logoutBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    console.log('Logout button clicked');
+                    handleLogout();
+                });
+            } else {
+                console.log('Logout button not found!');
+            }
+        });
+
+        // Global function to trigger voice edit
+        window.triggerVoiceEdit = function() {
+            localStorage.setItem('autoVoiceEdit', 'true');
+            showVoiceEditModeSelection();
+        };
+
+        // Global function to set voice edit mode
+        window.setVoiceEditMode = function(mode) {
+            if (typeof window.voiceEditActive !== 'undefined') {
+                window.voiceEditMode = mode;
+            }
+        };
+
+        // Make functions globally available for voice-edit.js
+        window.addSkill = addSkill;
+        window.removeSkill = removeSkill;
+        window.userSkills = userSkills;
+        window.updateSkillsList = updateSkillsEditList;
+        window.handleLogout = handleLogout;
+    </script>
+</body>
+</html>

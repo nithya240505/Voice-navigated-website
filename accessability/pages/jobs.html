@@ -1,0 +1,1565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jobs - AccessAbility</title>
+  <link rel="stylesheet" href="../styles/main.css" />
+  <link rel="stylesheet" href="../styles/accessibility.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Open+Dyslexic&display=swap" rel="stylesheet" />
+  <style>
+    .job-form, .apply-form { margin: 2rem 0; padding: 1.5rem; background: white; border-radius: 12px; box-shadow: var(--shadow-sm); }
+    .job-input { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ddd; border-radius: 8px; }
+    .job-list { display: flex; flex-direction: column; gap: 1.5rem; }
+    .job { background: white; padding: 1.5rem; border-radius: 12px; box-shadow: var(--shadow-sm); }
+    .job-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .job-actions { display: flex; gap: 1rem; margin-top: 12px; }
+    .action-btn { background: none; border: none; font-size: 1.2rem; cursor: pointer; }
+    .comments { margin-top: 1rem; padding-left: 2rem; border-left: 2px solid #eee; }
+    .comment { margin: 8px 0; font-size: 0.9rem; }
+    .comment-input { display: flex; gap: 8px; margin-top: 12px; }
+    .comment-input input { flex: 1; padding: 8px; border: 1px solid #ddd; border-radius: 6px; }
+    .comment-input button { padding: 8px 16px; }
+    .apply-success { background: #d4edda; color: #155724; padding: 1rem; border-radius: 8px; margin: 1rem 0; display: none; }
+    .job-actions button {
+      padding: 8px 12px;
+      border-radius: 6px;
+    }
+
+    .liked {
+      color: blue;
+      font-weight: bold;
+    }
+
+    .disliked {
+      color: red;
+      font-weight: bold;
+    }
+    .comments-section {
+      margin-top: 1rem;
+      padding-left: 1rem;
+      border-left: 2px solid #ddd;
+    }
+
+    .comment {
+      margin-bottom: 6px;
+    }
+
+    .comment-input {
+      margin-top: 10px;
+      display: flex;
+      gap: 6px;
+    }
+
+    /* Voice Navigation Styles */
+    .voice-navigation-active {
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      background: #4a90e2;
+      color: white;
+      padding: 10px 15px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      z-index: 1000;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+      animation: pulse 2s infinite;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .voice-navigation-inactive {
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      background: #666;
+      color: white;
+      padding: 10px 15px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      z-index: 1000;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+    .voice-command-help {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: white;
+      border: 2px solid #4a90e2;
+      border-radius: 10px;
+      padding: 15px;
+      max-width: 300px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      z-index: 1000;
+      display: none;
+    }
+    .voice-command-help h4 {
+      margin: 0 0 10px 0;
+      color: #4a90e2;
+    }
+    .voice-command-help ul {
+      margin: 0;
+      padding-left: 20px;
+    }
+    .voice-command-help li {
+      margin: 5px 0;
+      font-size: 0.9rem;
+    }
+    .close-help {
+      position: absolute;
+      top: 5px;
+      right: 10px;
+      background: none;
+      border: none;
+      font-size: 1.2rem;
+      cursor: pointer;
+      color: #666;
+    }
+    .jobs-commands {
+      background: #e8f4ff;
+      border-left: 4px solid #4a90e2;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 4px;
+    }
+    .voice-control-btn {
+      background: rgba(255,255,255,0.2);
+      border: 1px solid rgba(255,255,255,0.3);
+      color: white;
+      padding: 4px 8px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .voice-control-btn:hover {
+      background: rgba(255,255,255,0.3);
+    }
+    .voice-toggle-container {
+      position: fixed;
+      top: 70px;
+      right: 20px;
+      z-index: 1000;
+    }
+    .voice-toggle-btn {
+      background: #4a90e2;
+      color: white;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+      transition: all 0.3s ease;
+    }
+    .voice-toggle-btn:hover {
+      background: #357abd;
+      transform: translateY(-2px);
+    }
+    .voice-toggle-btn.off {
+      background: #666;
+    }
+    .voice-toggle-btn.off:hover {
+      background: #555;
+    }
+    .jobs-voice-indicator {
+      position: fixed;
+      top: 120px;
+      right: 20px;
+      background: #4a90e2;
+      color: white;
+      padding: 8px 12px;
+      border-radius: 15px;
+      font-size: 0.8rem;
+      z-index: 1000;
+      display: none;
+    }
+    .spacebar-indicator {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.8);
+      color: white;
+      padding: 10px 20px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      z-index: 1000;
+      display: none;
+    }
+    .job.active {
+      border: 3px solid #4a90e2;
+      box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.3);
+    }
+    .debug-console {
+      position: fixed;
+      bottom: 10px;
+      left: 10px;
+      background: #f8f9fa;
+      border: 1px solid #ddd;
+      padding: 10px;
+      border-radius: 5px;
+      max-width: 300px;
+      max-height: 200px;
+      overflow-y: auto;
+      font-size: 12px;
+      z-index: 1000;
+      display: none;
+    }
+
+    /* High Contrast Mode Styles */
+    .high-contrast {
+      background: #000 !important;
+      color: #fff !important;
+    }
+    .high-contrast .job,
+    .high-contrast .job-form,
+    .high-contrast .apply-form {
+      background: #000 !important;
+      color: #fff !important;
+      border: 2px solid #ffff00 !important;
+    }
+    .high-contrast .job-input,
+    .high-contrast .comment-text-input {
+      background: #000 !important;
+      color: #fff !important;
+      border: 2px solid #ffff00 !important;
+    }
+    .high-contrast .btn {
+      background: #ffff00 !important;
+      color: #000 !important;
+      border: 2px solid #ffff00 !important;
+    }
+    .high-contrast .action-btn {
+      background: #000 !important;
+      color: #ffff00 !important;
+      border: 1px solid #ffff00 !important;
+    }
+    .high-contrast .modal-content {
+      background: #000 !important;
+      color: #fff !important;
+      border: 3px solid #ffff00 !important;
+    }
+
+    /* Dyslexic Font Mode */
+    .dyslexic-font {
+      font-family: 'Open Dyslexic', Arial, sans-serif !important;
+      letter-spacing: 1px;
+      line-height: 1.6;
+    }
+
+    /* Focus indicators */
+    .job-input:focus,
+    .comment-text-input:focus,
+    .btn:focus,
+    .action-btn:focus {
+      outline: 3px solid #4a90e2;
+      outline-offset: 2px;
+    }
+
+    /* Reduced motion support */
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Accessibility Bar -->
+  <div id="accessibility-controls" class="accessibility-bar">
+    <button id="read-aloud-toggle" class="accessibility-btn">Read Aloud</button>
+    <button id="pause-read" class="accessibility-btn">Pause</button>
+    <button id="resume-read" class="accessibility-btn">Resume</button>
+    <button id="voice-command-toggle" class="accessibility-btn">Voice Commands</button>
+    <button id="font-toggle" class="accessibility-btn">Dyslexic Font</button>
+    <button id="high-contrast-toggle" class="accessibility-btn">High Contrast</button>
+    
+  </div>
+
+  <!-- Spacebar Indicator -->
+  <div id="spacebar-indicator" class="spacebar-indicator">
+    Press Spacebar 3 times to activate Voice Navigation
+  </div>
+
+  <!-- Jobs Voice Navigation Indicator -->
+  <div id="jobs-voice-indicator" class="jobs-voice-indicator">
+    🎤 Jobs Voice Active
+  </div>
+
+  <!-- Voice Navigation Indicator -->
+  <div id="voice-navigation-indicator" class="voice-navigation-active" style="display: none;">
+    <span>🎤 Jobs Voice Navigation Active</span>
+    <button class="voice-control-btn" onclick="stopJobsVoiceNavigation()">Turn Off</button>
+  </div>
+
+  <div id="voice-navigation-inactive" class="voice-navigation-inactive" style="display: none;">
+    <span>🔇 Voice Navigation Off</span>
+    <button class="voice-control-btn" onclick="startJobsVoiceNavigation()">Turn On</button>
+  </div>
+
+  <!-- Voice Toggle Button -->
+  <div class="voice-toggle-container">
+    <button id="voice-toggle-btn" class="voice-toggle-btn" onclick="toggleJobsVoiceNavigation()">
+      🎤 Turn On Jobs Voice
+    </button>
+  </div>
+
+  <!-- Voice Command Help -->
+  <div id="voice-command-help" class="voice-command-help">
+    <button class="close-help" onclick="toggleHelp()">×</button>
+    <h4>Jobs Voice Commands</h4>
+    <div class="jobs-commands">
+      <strong>Job Navigation:</strong>
+      <ul>
+        <li><strong>"Next job"</strong> - Go to next job</li>
+        <li><strong>"Previous job"</strong> - Go to previous job</li>
+        <li><strong>"Apply job"</strong> - Apply for current job</li>
+        <li><strong>"Skip"</strong> - Skip to next job</li>
+        <li><strong>"Read job"</strong> - Read current job details again</li>
+        <li><strong>"View jobs"</strong> - Read all jobs overview</li>
+        <li><strong>"Read comments"</strong> - Read comments on current job</li>
+      </ul>
+    </div>
+    <div class="jobs-commands">
+      <strong>Create Jobs:</strong>
+      <ul>
+        <li><strong>"Create job"</strong> - Start creating a new job</li>
+        <li><strong>Speak your job details</strong> - Converts speech to text</li>
+        <li><strong>"Post job"</strong> - Publish your job</li>
+        <li><strong>"Cancel job"</strong> - Cancel job creation</li>
+      </ul>
+    </div>
+    <strong>General Commands:</strong>
+    <ul>
+      <li><strong>"Help"</strong> - Show this help</li>
+      <li><strong>"Stop jobs"</strong> - Stop jobs navigation</li>
+      <li><strong>"Turn off voice"</strong> - Turn off voice navigation</li>
+      <li><strong>"Turn on voice"</strong> - Turn on voice navigation</li>
+    </ul>
+    <div class="jobs-commands">
+      <strong>Keyboard Shortcut:</strong>
+      <ul>
+        <li><strong>Press Spacebar 3 times</strong> - Toggle Voice Navigation</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Debug Console -->
+  <div id="debug-console" class="debug-console"></div>
+
+  <!-- Navigation -->
+  <nav class="main-nav">
+    <div class="nav-container">
+      <h1 class="logo">AccessAbility</h1>
+      <ul class="nav-menu">
+        <li><a href="../index.html" class="nav-link">Home</a></li>
+        <li><a href="community.html" class="nav-link">Community</a></li>
+        <li><a href="jobs.html" class="nav-link">Jobs</a></li>
+        <li><a href="map.html" class="nav-link">Accessibility Map</a></li>
+        <li><a href="schemes.html" class="nav-link">Government Schemes</a></li>
+        <li><a href="learning.html" class="nav-link">Learning Resources</a></li>
+      </ul>
+      <div class="auth-buttons">
+        <button id="logout-btn" class="btn btn-outline">Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main-content">
+    <h4>Press spacebar 3 times to activate voice navigation</h4>
+    <h2>Job Board</h2>
+
+    <!-- POST JOB FORM -->
+    <div class="job-form">
+      <input type="text" id="job-title" class="job-input" placeholder="Job Title" required />
+      <textarea id="job-description" class="job-input" rows="3" placeholder="Job Description"></textarea>
+      <input type="text" id="job-company" class="job-input" placeholder="Company" />
+      <input type="text" id="job-location" class="job-input" placeholder="Location" />
+      <button id="post-job-btn" class="btn btn-primary" style="margin-top: 10px;">Post Job</button>
+    </div>
+
+    <!-- Jobs List -->
+    <div id="jobs-container" class="job-list"></div>
+    
+    <!-- APPLY MODAL -->
+    <div id="apply-modal" class="modal" style="display:none;">
+      <div class="modal-content" style="max-width: 500px;">
+        <button class="close-modal" id="close-apply">&times;</button>
+        <h3>Apply for Job</h3>
+        <div class="apply-form">
+          <p><strong>Email:</strong> <span id="apply-email"></span></p>
+
+          <p><strong>Phone:</strong>
+            <input type="text" id="apply-phone" class="job-input" placeholder="Enter phone number" />
+          </p>
+
+          <p><strong>Resume:</strong>
+            <input type="file" id="apply-resume" accept=".pdf,.doc,.docx" />
+          </p>
+
+          <button id="submit-apply" class="btn btn-primary">Submit Application</button>
+
+          <div id="apply-success" class="apply-success">Applied successfully!</div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="main-footer">
+    <div class="footer-content">
+      <div class="footer-section">
+        <h3>AccessAbility</h3>
+        <p>Creating inclusive opportunities.</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 AccessAbility. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <div id="speech-feedback" class="speech-feedback" aria-live="polite"></div>
+
+  <!-- Scripts -->
+  <script>
+    // Debug function
+    function debugLog(message) {
+      console.log(message);
+      const debugConsole = document.getElementById('debug-console');
+      if (debugConsole) {
+        debugConsole.innerHTML += `<div>${new Date().toLocaleTimeString()}: ${message}</div>`;
+        debugConsole.scrollTop = debugConsole.scrollHeight;
+      }
+    }
+
+    // Show debug console (remove in production)
+    document.getElementById('debug-console').style.display = 'block';
+    debugLog('Page loaded');
+
+    // Voice Navigation State
+    let jobsVoice = {
+      active: false,
+      currentJobIndex: 0,
+      jobs: [],
+      isCreatingJob: false,
+      isApplying: false,
+      currentAction: null,
+      jobTitle: '',
+      jobDescription: '',
+      jobCompany: '',
+      jobLocation: '',
+      commentContent: '',
+      currentJobId: null,
+      speechQueue: [],
+      isSpeaking: false,
+      recognition: null,
+      isListening: false,
+      spacebarCount: 0,
+      spacebarTimer: null
+    };
+
+    // Track liked jobs and comments
+    let likedJobs = JSON.parse(localStorage.getItem('likedJobs') || '{}');
+    let allJobComments = JSON.parse(localStorage.getItem('jobComments') || '{}');
+
+    // Check if user is logged in
+    function checkAuth() {
+      // For demo purposes, create a mock user if none exists
+      if (!localStorage.getItem('currentUser')) {
+        localStorage.setItem('currentUser', JSON.stringify({
+          name: 'Demo User',
+          email: 'demo@example.com'
+        }));
+      }
+      return JSON.parse(localStorage.getItem('currentUser'));
+    }
+
+    // Logout functionality
+    document.getElementById('logout-btn').addEventListener('click', function() {
+      localStorage.removeItem('currentUser');
+      localStorage.removeItem('likedJobs');
+      localStorage.removeItem('jobComments');
+      localStorage.removeItem('jobsVoiceEnabled');
+      window.location.href = '../index.html';
+    });
+
+    // Spacebar triple-press detection
+    function setupSpacebarShortcut() {
+      document.addEventListener('keydown', function(event) {
+        if (event.code === 'Space') {
+          event.preventDefault();
+          
+          clearTimeout(jobsVoice.spacebarTimer);
+          jobsVoice.spacebarCount++;
+          
+          document.getElementById('spacebar-indicator').style.display = 'block';
+          document.getElementById('spacebar-indicator').textContent = 
+            `Press Spacebar ${3 - jobsVoice.spacebarCount} more times to activate Voice Navigation`;
+          
+          if (jobsVoice.spacebarCount === 3) {
+            if (jobsVoice.active) {
+              stopJobsVoiceNavigation();
+            } else {
+              startJobsVoiceNavigation();
+            }
+            jobsVoice.spacebarCount = 0;
+            document.getElementById('spacebar-indicator').style.display = 'none';
+          }
+          
+          jobsVoice.spacebarTimer = setTimeout(() => {
+            jobsVoice.spacebarCount = 0;
+            document.getElementById('spacebar-indicator').style.display = 'none';
+          }, 1000);
+        }
+      });
+    }
+
+    // Get fallback jobs for demo
+    function getFallbackJobs() {
+      return [
+        {
+          id: '1',
+          title: 'Frontend Developer',
+          company: 'Tech Solutions Inc.',
+          location: 'Remote',
+          description: 'We are looking for a skilled Frontend Developer with experience in React, JavaScript, and CSS. Accessibility knowledge is a plus.',
+          created_at: new Date().toISOString(),
+          likes: 5
+        },
+        {
+          id: '2',
+          title: 'UX Designer',
+          company: 'Design Studio',
+          location: 'New York, NY',
+          description: 'Join our team as a UX Designer focused on creating accessible digital experiences for all users.',
+          created_at: new Date(Date.now() - 3600000).toISOString(),
+          likes: 3
+        },
+        {
+          id: '3',
+          title: 'Accessibility Specialist',
+          company: 'Inclusive Tech',
+          location: 'San Francisco, CA',
+          description: 'Help us ensure our products are accessible to everyone. Experience with WCAG guidelines required.',
+          created_at: new Date(Date.now() - 7200000).toISOString(),
+          likes: 8
+        }
+      ];
+    }
+
+    // Load jobs
+    function loadJobs() {
+      try {
+        debugLog('Loading jobs...');
+        const jobs = getFallbackJobs();
+        
+        const jobsContainer = document.getElementById('jobs-container');
+        jobsContainer.innerHTML = '';
+        
+        jobs.forEach(job => {
+          const jobElement = createJobElement(job);
+          jobsContainer.appendChild(jobElement);
+        });
+        
+        // Store jobs for voice navigation
+        jobsVoice.jobs = Array.from(document.querySelectorAll('.job'));
+        debugLog(`Loaded ${jobsVoice.jobs.length} jobs`);
+        
+        addEventListenersToJobs();
+        
+      } catch (error) {
+        debugLog('Error loading jobs: ' + error);
+      }
+    }
+
+    // Create job element
+    function createJobElement(job) {
+      const jobDiv = document.createElement('div');
+      jobDiv.className = 'job';
+      jobDiv.dataset.jobId = job.id;
+      
+      const jobTime = new Date(job.created_at).toLocaleString();
+      const isLiked = likedJobs[job.id] || false;
+      const likeClass = isLiked ? 'liked' : '';
+      const likeCount = isLiked ? (job.likes || 0) + 1 : (job.likes || 0);
+      
+      const jobComments = allJobComments[job.id] || [];
+      const commentsCount = jobComments.length;
+      
+      jobDiv.innerHTML = `
+        <div class="job-header">
+          <div>
+            <h3>${job.title}</h3>
+            <p><strong>${job.company}</strong> - ${job.location}</p>
+          </div>
+          <div class="post-time">${jobTime}</div>
+        </div>
+        <div class="job-description">${job.description}</div>
+        <div class="job-actions">
+          <button class="action-btn like-btn ${likeClass}" data-job-id="${job.id}">
+            👍 ${likeCount}
+          </button>
+          <button class="action-btn apply-btn" data-job-id="${job.id}">
+            📝 Apply
+          </button>
+          <button class="action-btn comment-toggle-btn" data-job-id="${job.id}">
+            💬 Comment
+          </button>
+        </div>
+        ${commentsCount > 0 ? `
+          <button class="show-comments-btn" data-job-id="${job.id}">
+            View ${commentsCount} comment${commentsCount !== 1 ? 's' : ''}
+          </button>
+        ` : ''}
+        <div class="comments-section" id="comments-${job.id}" style="display: none;">
+          <div class="comments" id="comments-list-${job.id}">
+            ${jobComments.map(comment => `
+              <div class="comment">
+                <div class="comment-header">
+                  <div>
+                    <div class="comment-user">${comment.user_name}</div>
+                    <div class="comment-time">${new Date(comment.created_at).toLocaleString()}</div>
+                  </div>
+                </div>
+                <div class="comment-content">${comment.content}</div>
+              </div>
+            `).join('')}
+          </div>
+          <div class="comment-input">
+            <input type="text" placeholder="Write a comment..." class="comment-text-input" data-job-id="${job.id}">
+            <button class="submit-comment-btn" data-job-id="${job.id}">Post</button>
+          </div>
+        </div>
+      `;
+      
+      return jobDiv;
+    }
+
+    // Add event listeners to jobs
+    function addEventListenersToJobs() {
+      // Like button listeners
+      document.querySelectorAll('.like-btn').forEach(btn => {
+        btn.addEventListener('click', handleLike);
+      });
+      
+      // Apply button listeners
+      document.querySelectorAll('.apply-btn').forEach(btn => {
+        btn.addEventListener('click', handleApply);
+      });
+      
+      // Comment toggle button listeners
+      document.querySelectorAll('.comment-toggle-btn').forEach(btn => {
+        btn.addEventListener('click', toggleCommentSection);
+      });
+      
+      // Show comments button listeners
+      document.querySelectorAll('.show-comments-btn').forEach(btn => {
+        btn.addEventListener('click', toggleCommentSection);
+      });
+      
+      // Submit comment button listeners
+      document.querySelectorAll('.submit-comment-btn').forEach(btn => {
+        btn.addEventListener('click', handleCommentSubmit);
+      });
+      
+      // Enter key listeners for comment inputs
+      document.querySelectorAll('.comment-text-input').forEach(input => {
+        input.addEventListener('keypress', function(event) {
+          if (event.key === 'Enter') {
+            handleCommentSubmit.call(this, event);
+          }
+        });
+      });
+    }
+
+    // Handle like functionality
+    function handleLike(event) {
+      const likeBtn = event.currentTarget;
+      const jobId = likeBtn.dataset.jobId;
+      const isCurrentlyLiked = likeBtn.classList.contains('liked');
+      
+      updateLikeUI(likeBtn, jobId, isCurrentlyLiked);
+    }
+
+    // Update like UI
+    function updateLikeUI(likeBtn, jobId, isCurrentlyLiked) {
+      const currentText = likeBtn.textContent.trim();
+      const currentLikes = parseInt(currentText.split(' ')[1]) || 0;
+      const newLikes = isCurrentlyLiked ? currentLikes - 1 : currentLikes + 1;
+      
+      likeBtn.innerHTML = `👍 ${newLikes}`;
+      likeBtn.classList.toggle('liked');
+      
+      if (isCurrentlyLiked) {
+        delete likedJobs[jobId];
+      } else {
+        likedJobs[jobId] = true;
+      }
+      localStorage.setItem('likedJobs', JSON.stringify(likedJobs));
+    }
+
+    // Handle apply functionality
+    function handleApply(event) {
+      const jobId = event.currentTarget.dataset.jobId;
+      const jobElement = document.querySelector(`.job[data-job-id="${jobId}"]`);
+      const jobTitle = jobElement.querySelector('h3').textContent;
+      const jobCompany = jobElement.querySelector('strong').textContent;
+      
+      document.getElementById('apply-modal').style.display = 'block';
+      document.getElementById('apply-email').textContent = JSON.parse(localStorage.getItem('currentUser')).email || 'user@example.com';
+      
+      if (jobsVoice.active) {
+        jobsVoice.isApplying = true;
+        jobsVoice.currentJobId = jobId;
+        jobsSpeak(`Applying for ${jobTitle} at ${jobCompany}. Please provide your phone number and resume. Say 'submit application' when ready, or 'cancel application' to cancel.`);
+      }
+    }
+
+    // Toggle comment section
+    function toggleCommentSection(event) {
+      const jobId = event.currentTarget.dataset.jobId;
+      const commentsSection = document.getElementById(`comments-${jobId}`);
+      
+      if (commentsSection) {
+        const isVisible = commentsSection.style.display === 'block';
+        commentsSection.style.display = isVisible ? 'none' : 'block';
+        
+        if (event.currentTarget.classList.contains('show-comments-btn')) {
+          const commentsCount = allJobComments[jobId]?.length || 0;
+          event.currentTarget.textContent = isVisible ? 
+            `View ${commentsCount} comment${commentsCount !== 1 ? 's' : ''}` : 
+            'Hide comments';
+        }
+        
+        if (!isVisible) {
+          const commentInput = commentsSection.querySelector('.comment-text-input');
+          if (commentInput) {
+            commentInput.focus();
+          }
+        }
+      }
+    }
+
+    // Handle comment submission
+    function handleCommentSubmit(event) {
+      let jobId, commentInput;
+      
+      if (event.type === 'click') {
+        jobId = event.currentTarget.dataset.jobId;
+        commentInput = document.querySelector(`.comment-text-input[data-job-id="${jobId}"]`);
+      } else {
+        jobId = event.target.dataset.jobId;
+        commentInput = event.target;
+      }
+      
+      submitComment(jobId, commentInput);
+    }
+
+    // Submit comment
+    function submitComment(jobId, commentInput) {
+      const content = commentInput.value.trim();
+      
+      if (!content) {
+        alert('Please write a comment before posting.');
+        return;
+      }
+
+      const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{"name": "You"}');
+      const newComment = {
+        id: 'comment-' + Date.now(),
+        user_name: currentUser.name || 'You',
+        content: content,
+        created_at: new Date().toISOString()
+      };
+      
+      addCommentToUI(jobId, newComment);
+      commentInput.value = '';
+    }
+
+    // Add comment to UI
+    function addCommentToUI(jobId, comment) {
+      if (!allJobComments[jobId]) {
+        allJobComments[jobId] = [];
+      }
+      
+      allJobComments[jobId].push(comment);
+      localStorage.setItem('jobComments', JSON.stringify(allJobComments));
+      
+      const commentsList = document.getElementById(`comments-list-${jobId}`);
+      if (commentsList) {
+        const commentElement = document.createElement('div');
+        commentElement.className = 'comment';
+        commentElement.innerHTML = `
+          <div class="comment-header">
+            <div>
+              <div class="comment-user">${comment.user_name}</div>
+              <div class="comment-time">${new Date(comment.created_at).toLocaleString()}</div>
+            </div>
+          </div>
+          <div class="comment-content">${comment.content}</div>
+        `;
+        
+        commentsList.appendChild(commentElement);
+      }
+      
+      updateCommentsButton(jobId);
+      
+      const commentsSection = document.getElementById(`comments-${jobId}`);
+      if (commentsSection) {
+        commentsSection.style.display = 'block';
+      }
+    }
+
+    // Update comments button
+    function updateCommentsButton(jobId) {
+      const commentsCount = allJobComments[jobId]?.length || 0;
+      let showCommentsBtn = document.querySelector(`.show-comments-btn[data-job-id="${jobId}"]`);
+      
+      if (showCommentsBtn) {
+        showCommentsBtn.textContent = `View ${commentsCount} comment${commentsCount !== 1 ? 's' : ''}`;
+      } else if (commentsCount > 0) {
+        const jobElement = document.querySelector(`.job[data-job-id="${jobId}"]`);
+        showCommentsBtn = document.createElement('button');
+        showCommentsBtn.className = 'show-comments-btn';
+        showCommentsBtn.dataset.jobId = jobId;
+        showCommentsBtn.textContent = `View ${commentsCount} comment${commentsCount !== 1 ? 's' : ''}`;
+        showCommentsBtn.addEventListener('click', toggleCommentSection);
+        
+        const jobActions = jobElement.querySelector('.job-actions');
+        jobActions.parentNode.insertBefore(showCommentsBtn, jobActions.nextSibling);
+      }
+    }
+
+    // Setup job creation handlers
+    function setupJobHandlers() {
+      const postJobBtn = document.getElementById('post-job-btn');
+
+      // Create job
+      postJobBtn.addEventListener('click', function() {
+        const title = document.getElementById('job-title').value.trim();
+        const description = document.getElementById('job-description').value.trim();
+        const company = document.getElementById('job-company').value.trim();
+        const location = document.getElementById('job-location').value.trim();
+        
+        if (!title || !description || !company || !location) {
+          alert('Please fill in all job fields.');
+          return;
+        }
+
+        createLocalJob(title, description, company, location);
+      });
+
+      // Setup apply modal handlers
+      document.getElementById('close-apply').addEventListener('click', function() {
+        document.getElementById('apply-modal').style.display = 'none';
+        jobsVoice.isApplying = false;
+      });
+
+      document.getElementById('submit-apply').addEventListener('click', function() {
+        const phone = document.getElementById('apply-phone').value.trim();
+        
+        if (!phone) {
+          alert('Please provide your phone number.');
+          return;
+        }
+        
+        document.getElementById('apply-success').style.display = 'block';
+        
+        setTimeout(() => {
+          document.getElementById('apply-modal').style.display = 'none';
+          document.getElementById('apply-success').style.display = 'none';
+          document.getElementById('apply-phone').value = '';
+          document.getElementById('apply-resume').value = '';
+          jobsVoice.isApplying = false;
+          
+          if (jobsVoice.active) {
+            jobsSpeak("Application submitted successfully!");
+          }
+        }, 2000);
+      });
+    }
+
+    // Create local job
+    function createLocalJob(title, description, company, location) {
+      const localJob = {
+        id: 'local-' + Date.now(),
+        title: title,
+        company: company,
+        location: location,
+        description: description,
+        created_at: new Date().toISOString(),
+        likes: 0
+      };
+      addJobToDisplay(localJob);
+      
+      document.getElementById('job-title').value = '';
+      document.getElementById('job-description').value = '';
+      document.getElementById('job-company').value = '';
+      document.getElementById('job-location').value = '';
+      
+      if (jobsVoice.active) {
+        setTimeout(() => {
+          const newJob = document.querySelector(`.job[data-job-id="${localJob.id}"]`);
+          if (newJob) {
+            const allJobs = Array.from(document.querySelectorAll('.job'));
+            const newIndex = allJobs.findIndex(job => job.dataset.jobId === localJob.id);
+            if (newIndex !== -1) {
+              navigateToJob(newIndex);
+              jobsSpeak("Your job has been posted! Say 'apply job' to apply, 'comment' to add a comment, or 'next job' to continue browsing.");
+            }
+          }
+        }, 1000);
+      }
+    }
+
+    // Add job to display
+    function addJobToDisplay(job) {
+      const jobsContainer = document.getElementById('jobs-container');
+      const jobElement = createJobElement(job);
+      jobsContainer.insertBefore(jobElement, jobsContainer.firstChild);
+      
+      jobsVoice.jobs = Array.from(document.querySelectorAll('.job'));
+      addEventListenersToJobs();
+    }
+
+    // VOICE NAVIGATION FUNCTIONS
+
+    function startJobsVoiceNavigation() {
+      debugLog('Starting Jobs voice navigation...');
+      
+      jobsVoice.active = true;
+      
+      // Update UI
+      document.getElementById('voice-navigation-indicator').style.display = 'flex';
+      document.getElementById('voice-navigation-inactive').style.display = 'none';
+      document.getElementById('jobs-voice-indicator').style.display = 'block';
+      document.getElementById('voice-toggle-btn').textContent = '🔇 Turn Off Jobs Voice';
+      document.getElementById('voice-toggle-btn').classList.remove('off');
+      
+      localStorage.setItem('jobsVoiceEnabled', 'true');
+      
+      setTimeout(() => {
+        startJobsVoiceRecognition();
+        
+        if (jobsVoice.jobs.length > 0) {
+          navigateToJob(0);
+          jobsSpeak("Welcome to the AccessAbility job board! I will guide you through the job listings. Say 'next job' to continue, 'apply job' to apply, or 'create job' to post a job with speech. Say 'help' for all commands.");
+        } else {
+          jobsSpeak("Welcome to the AccessAbility job board! Loading jobs...");
+        }
+      }, 1000);
+    }
+
+    function stopJobsVoiceNavigation() {
+      debugLog('Stopping Jobs voice navigation...');
+      jobsVoice.active = false;
+      
+      stopJobsVoiceRecognition();
+      
+      document.getElementById('voice-navigation-indicator').style.display = 'none';
+      document.getElementById('voice-navigation-inactive').style.display = 'flex';
+      document.getElementById('jobs-voice-indicator').style.display = 'none';
+      document.getElementById('voice-toggle-btn').textContent = '🎤 Turn On Jobs Voice';
+      document.getElementById('voice-toggle-btn').classList.add('off');
+      
+      localStorage.setItem('jobsVoiceEnabled', 'false');
+      
+      jobsSpeak("Jobs voice navigation stopped.");
+      
+      jobsVoice.jobs.forEach(job => job.classList.remove('active'));
+      
+      jobsVoice.isCreatingJob = false;
+      jobsVoice.isApplying = false;
+      jobsVoice.currentAction = null;
+      jobsVoice.jobTitle = '';
+      jobsVoice.jobDescription = '';
+      jobsVoice.jobCompany = '';
+      jobsVoice.jobLocation = '';
+      jobsVoice.commentContent = '';
+      jobsVoice.currentJobId = null;
+    }
+
+    function toggleJobsVoiceNavigation() {
+      if (jobsVoice.active) {
+        stopJobsVoiceNavigation();
+      } else {
+        startJobsVoiceNavigation();
+      }
+    }
+
+    // Voice Recognition
+    function startJobsVoiceRecognition() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        debugLog('Speech recognition not supported');
+        jobsSpeak("Speech recognition is not supported in your browser.");
+        return;
+      }
+
+      stopJobsVoiceRecognition();
+
+      jobsVoice.recognition = new SpeechRecognition();
+      jobsVoice.recognition.continuous = true;
+      jobsVoice.recognition.interimResults = false;
+      jobsVoice.recognition.lang = 'en-US';
+
+      jobsVoice.recognition.onstart = function() {
+        debugLog('Jobs voice recognition started');
+        jobsVoice.isListening = true;
+      };
+
+      jobsVoice.recognition.onresult = function(event) {
+        const transcript = event.results[event.results.length - 1][0].transcript.toLowerCase().trim();
+        debugLog('Voice heard: ' + transcript);
+        
+        if (jobsVoice.active && !jobsVoice.isSpeaking) {
+          processJobsVoiceCommand(transcript);
+        }
+      };
+
+      jobsVoice.recognition.onerror = function(event) {
+        debugLog('Voice recognition error: ' + event.error);
+        
+        if (event.error === 'not-allowed') {
+          jobsSpeak("Microphone permission denied. Please allow microphone access for voice commands.");
+          return;
+        }
+        
+        setTimeout(() => {
+          if (jobsVoice.active && !jobsVoice.isSpeaking) {
+            debugLog('Restarting voice recognition after error');
+            startJobsVoiceRecognition();
+          }
+        }, 3000);
+      };
+
+      jobsVoice.recognition.onend = function() {
+        debugLog('Voice recognition ended');
+        jobsVoice.isListening = false;
+        
+        setTimeout(() => {
+          if (jobsVoice.active && !jobsVoice.isSpeaking && !jobsVoice.recognition) {
+            debugLog('Restarting voice recognition');
+            startJobsVoiceRecognition();
+          }
+        }, 1000);
+      };
+
+      try {
+        jobsVoice.recognition.start();
+        debugLog('Voice recognition start attempted');
+      } catch (error) {
+        debugLog('Error starting voice recognition: ' + error);
+        
+        setTimeout(() => {
+          if (jobsVoice.active) {
+            startJobsVoiceRecognition();
+          }
+        }, 2000);
+      }
+    }
+
+    function stopJobsVoiceRecognition() {
+      if (jobsVoice.recognition) {
+        try {
+          jobsVoice.recognition.onend = null;
+          jobsVoice.recognition.stop();
+          debugLog('Voice recognition stopped');
+        } catch (error) {
+          debugLog('Error stopping voice recognition: ' + error);
+        }
+        jobsVoice.recognition = null;
+      }
+      jobsVoice.isListening = false;
+    }
+
+    // Process voice commands
+       // Process voice commands
+    function processJobsVoiceCommand(command) {
+      if (!jobsVoice.active) return false;
+      
+      const currentJob = jobsVoice.jobs[jobsVoice.currentJobIndex];
+      const jobId = currentJob?.dataset.jobId;
+
+      debugLog('Processing command: ' + command);
+      
+      // Handle job creation flow
+      if (jobsVoice.isCreatingJob) {
+        return handleJobCreationFlow(command);
+      }
+      
+      // Handle applying flow
+      if (jobsVoice.isApplying) {
+        return handleApplyingFlow(command);
+      }
+      
+      // Regular navigation commands
+      switch(command) {
+        case 'next job':
+        case 'next':
+          navigateToJob(jobsVoice.currentJobIndex + 1);
+          return true;
+          
+        case 'previous job':
+        case 'previous':
+        case 'back':
+          navigateToJob(jobsVoice.currentJobIndex - 1);
+          return true;
+          
+        case 'apply job':
+        case 'apply':
+          if (currentJob) {
+            const applyBtn = currentJob.querySelector('.apply-btn');
+            if (applyBtn) {
+              applyBtn.click();
+            }
+          }
+          return true;
+          
+        case 'create job':
+        case 'new job':
+        case 'post job':
+          startJobCreationWithSpeech();
+          return true;
+          
+        case 'help':
+        case 'commands':
+          toggleHelp();
+          jobsSpeak("Showing available voice commands");
+          return true;
+          
+        case 'stop jobs':
+        case 'stop navigation':
+        case 'exit jobs':
+        case 'turn off voice':
+          stopJobsVoiceNavigation();
+          return true;
+          
+        case 'turn on voice':
+          startJobsVoiceNavigation();
+          return true;
+          
+        case 'read job':
+        case 'read again':
+          if (currentJob) {
+            readCurrentJob();
+          }
+          return true;
+    // Process voice commands
+    function processJobsVoiceCommand(command) {
+      if (!jobsVoice.active) return false;
+      
+      const currentJob = jobsVoice.jobs[jobsVoice.currentJobIndex];
+      const jobId = currentJob?.dataset.jobId;
+
+      debugLog('Processing command: ' + command);
+      
+      // Handle job creation flow
+      if (jobsVoice.isCreatingJob) {
+        return handleJobCreationFlow(command);
+      }
+      
+      // Handle applying flow
+      if (jobsVoice.isApplying) {
+        return handleApplyingFlow(command);
+      }
+      
+      // Regular navigation commands
+      switch(command) {
+        case 'next job':
+        case 'next':
+          navigateToJob(jobsVoice.currentJobIndex + 1);
+          return true;
+          
+        case 'previous job':
+        case 'previous':
+        case 'back':
+          navigateToJob(jobsVoice.currentJobIndex - 1);
+          return true;
+          
+        case 'apply job':
+        case 'apply':
+          if (currentJob) {
+            const applyBtn = currentJob.querySelector('.apply-btn');
+            if (applyBtn) {
+              applyBtn.click();
+            }
+          }
+          return true;
+          
+        case 'create job':
+        case 'new job':
+        case 'post job':
+          startJobCreationWithSpeech();
+          return true;
+          
+        case 'help':
+        case 'commands':
+          toggleHelp();
+          jobsSpeak("Showing available voice commands");
+          return true;
+          
+        case 'stop jobs':
+        case 'stop navigation':
+        case 'exit jobs':
+        case 'turn off voice':
+          stopJobsVoiceNavigation();
+          return true;
+          
+        case 'turn on voice':
+          startJobsVoiceNavigation();
+          return true;
+          
+        case 'read job':
+        case 'read again':
+          if (currentJob) {
+            readCurrentJob();
+          }
+          return true;
+
+        // NEW: Go Home command
+        case 'go home':
+        case 'home':
+        case 'main page':
+        case 'home page':
+          jobsSpeak("Going to home page.");
+          stopJobsVoiceNavigation();
+          setTimeout(() => {
+            window.location.href = "../index.html";
+          }, 1000);
+          return true;
+          
+        default:
+          debugLog('Unknown command: ' + command);
+          return false;
+      }
+    }
+        // NEW: Go Home command
+        case 'go home':
+        case 'home':
+        case 'main page':
+        case 'home page':
+          jobsSpeak("Going to home page.");
+          stopJobsVoiceNavigation();
+          setTimeout(() => {
+            window.location.href = "../index.html";
+          }, 1000);
+          return true;
+          
+        default:
+          debugLog('Unknown command: ' + command);
+          return false;
+      }
+    }
+    function handleJobCreationFlow(command) {
+      switch(command) {
+        case 'post job':
+        case 'publish job':
+        case 'submit job':
+        case 'post':
+        case 'done':
+          if (jobsVoice.jobTitle && jobsVoice.jobDescription && jobsVoice.jobCompany && jobsVoice.jobLocation) {
+            document.getElementById('job-title').value = jobsVoice.jobTitle;
+            document.getElementById('job-description').value = jobsVoice.jobDescription;
+            document.getElementById('job-company').value = jobsVoice.jobCompany;
+            document.getElementById('job-location').value = jobsVoice.jobLocation;
+            document.getElementById('post-job-btn').click();
+            jobsSpeak("Your job has been posted successfully!");
+            jobsVoice.isCreatingJob = false;
+            jobsVoice.currentAction = null;
+          } else {
+            jobsSpeak("Please complete all job fields first.");
+          }
+          return true;
+          
+        case 'cancel job':
+        case 'cancel':
+        case 'stop job':
+          jobsSpeak("Job creation cancelled.");
+          jobsVoice.isCreatingJob = false;
+          jobsVoice.currentAction = null;
+          return true;
+          
+        default:
+          // Handle job field input
+          if (!jobsVoice.jobTitle) {
+            jobsVoice.jobTitle = command;
+            document.getElementById('job-title').value = command;
+            jobsSpeak(`Job title set to: "${command}". Now please speak the job description.`);
+          } else if (!jobsVoice.jobDescription) {
+            jobsVoice.jobDescription = command;
+            document.getElementById('job-description').value = command;
+            jobsSpeak(`Job description set. Now please speak the company name.`);
+          } else if (!jobsVoice.jobCompany) {
+            jobsVoice.jobCompany = command;
+            document.getElementById('job-company').value = command;
+            jobsSpeak(`Company set to: "${command}". Now please speak the job location.`);
+          } else if (!jobsVoice.jobLocation) {
+            jobsVoice.jobLocation = command;
+            document.getElementById('job-location').value = command;
+            jobsSpeak(`Location set to: "${command}". All job details are complete. Say 'post job' to publish or 'cancel job' to cancel.`);
+          }
+          return true;
+      }
+    }
+
+    function handleApplyingFlow(command) {
+      switch(command) {
+        case 'submit application':
+        case 'submit':
+        case 'apply':
+        case 'done':
+          document.getElementById('submit-apply').click();
+          return true;
+          
+        case 'cancel application':
+        case 'cancel':
+        case 'stop':
+          document.getElementById('close-apply').click();
+          jobsSpeak("Application cancelled.");
+          return true;
+          
+        default:
+          // Assume this is the phone number
+          if (command) {
+            document.getElementById('apply-phone').value = command;
+            jobsSpeak(`Phone number set to: "${command}". Please upload your resume manually or say 'submit application' to continue.`);
+          }
+          return true;
+      }
+    }
+
+    function startJobCreationWithSpeech() {
+      jobsVoice.isCreatingJob = true;
+      jobsVoice.jobTitle = '';
+      jobsVoice.jobDescription = '';
+      jobsVoice.jobCompany = '';
+      jobsVoice.jobLocation = '';
+      
+      jobsSpeak("Starting job creation. Please speak the job title first.");
+    }
+
+    function navigateToJob(index) {
+      jobsVoice.jobs.forEach(job => job.classList.remove('active'));
+      
+      if (index < 0) index = 0;
+      if (index >= jobsVoice.jobs.length) index = jobsVoice.jobs.length - 1;
+      
+      jobsVoice.currentJobIndex = index;
+      const currentJob = jobsVoice.jobs[index];
+      
+      if (currentJob) {
+        currentJob.classList.add('active');
+        currentJob.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        readCurrentJob();
+      }
+    }
+
+    function readCurrentJob() {
+      const currentJob = jobsVoice.jobs[jobsVoice.currentJobIndex];
+      if (currentJob) {
+        const title = currentJob.querySelector('h3').textContent;
+        const company = currentJob.querySelector('strong').textContent;
+        const location = currentJob.querySelector('p').textContent.split(' - ')[1];
+        const description = currentJob.querySelector('.job-description').textContent;
+        
+        jobsSpeak(`Job ${jobsVoice.currentJobIndex + 1} of ${jobsVoice.jobs.length}. ${title} at ${company} in ${location}. ${description}. Say 'apply job' to apply, or 'next job' to continue.`);
+      }
+    }
+
+    // Speech function
+    function jobsSpeak(text) {
+      if (!('speechSynthesis' in window)) return;
+      
+      debugLog('Speaking: ' + text);
+      
+      if (window.speechSynthesis.speaking) {
+        window.speechSynthesis.cancel();
+      }
+      
+      stopJobsVoiceRecognition();
+      
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.rate = 0.9;
+      utterance.pitch = 1;
+      utterance.volume = 0.8;
+      
+      jobsVoice.isSpeaking = true;
+      
+      utterance.onstart = function() {
+        debugLog('Speech started');
+      };
+      
+      utterance.onend = function() {
+        debugLog('Speech ended');
+        jobsVoice.isSpeaking = false;
+        
+        setTimeout(() => {
+          if (jobsVoice.active && !jobsVoice.isSpeaking) {
+            startJobsVoiceRecognition();
+          }
+        }, 500);
+      };
+      
+      utterance.onerror = function(event) {
+        debugLog('Speech error: ' + event.error);
+        jobsVoice.isSpeaking = false;
+        
+        setTimeout(() => {
+          if (jobsVoice.active && !jobsVoice.isSpeaking) {
+            startJobsVoiceRecognition();
+          }
+        }, 500);
+      };
+      
+      setTimeout(() => {
+        window.speechSynthesis.speak(utterance);
+      }, 100);
+    }
+
+    function toggleHelp() {
+      const help = document.getElementById('voice-command-help');
+      help.style.display = help.style.display === 'block' ? 'none' : 'block';
+    }
+
+    // ACCESSIBILITY FEATURES
+
+    // High Contrast Mode
+    function toggleHighContrast() {
+      document.body.classList.toggle('high-contrast');
+      const isEnabled = document.body.classList.contains('high-contrast');
+      localStorage.setItem('highContrast', isEnabled);
+      jobsSpeak(isEnabled ? "High contrast mode enabled" : "High contrast mode disabled");
+    }
+
+    // Dyslexic Font Mode
+    function toggleDyslexicFont() {
+      document.body.classList.toggle('dyslexic-font');
+      const isEnabled = document.body.classList.contains('dyslexic-font');
+      localStorage.setItem('dyslexicFont', isEnabled);
+      jobsSpeak(isEnabled ? "Dyslexic font enabled" : "Dyslexic font disabled");
+    }
+
+    // Zoom functionality
+    let currentZoom = 100;
+    function zoomIn() {
+      currentZoom += 10;
+      document.body.style.zoom = currentZoom + '%';
+      jobsSpeak(`Zoom level ${currentZoom} percent`);
+    }
+
+    function zoomOut() {
+      currentZoom = Math.max(50, currentZoom - 10);
+      document.body.style.zoom = currentZoom + '%';
+      jobsSpeak(`Zoom level ${currentZoom} percent`);
+    }
+
+    function resetZoom() {
+      currentZoom = 100;
+      document.body.style.zoom = '100%';
+      jobsSpeak("Zoom reset to normal");
+    }
+
+    // Read aloud functionality
+    function readAloud() {
+      const content = document.getElementById('main-content');
+      if (content) {
+        const text = content.innerText || content.textContent;
+        jobsSpeak(text.substring(0, 1000) + "..."); // Limit to first 1000 chars
+      } else {
+        jobsSpeak("No content available to read");
+      }
+    }
+
+    function pauseReading() {
+      window.speechSynthesis.pause();
+      jobsSpeak("Reading paused");
+    }
+
+    function resumeReading() {
+      window.speechSynthesis.resume();
+      jobsSpeak("Reading resumed");
+    }
+
+    // Setup accessibility event listeners
+    function setupAccessibilityListeners() {
+      // High contrast toggle
+      document.getElementById('high-contrast-toggle').addEventListener('click', toggleHighContrast);
+      
+      // Dyslexic font toggle
+      document.getElementById('font-toggle').addEventListener('click', toggleDyslexicFont);
+      
+      // Zoom controls
+      document.getElementById('zoom-in').addEventListener('click', zoomIn);
+      document.getElementById('zoom-out').addEventListener('click', zoomOut);
+      document.getElementById('reset-zoom').addEventListener('click', resetZoom);
+      
+      // Read aloud controls
+      document.getElementById('read-aloud-toggle').addEventListener('click', readAloud);
+      document.getElementById('pause-read').addEventListener('click', pauseReading);
+      document.getElementById('resume-read').addEventListener('click', resumeReading);
+      
+      // Voice commands toggle
+      document.getElementById('voice-command-toggle').addEventListener('click', function() {
+        if (jobsVoice.active) {
+          stopJobsVoiceNavigation();
+        } else {
+          startJobsVoiceNavigation();
+        }
+      });
+    }
+
+    // Restore user preferences
+    function restorePreferences() {
+      if (localStorage.getItem('highContrast') === 'true') {
+        document.body.classList.add('high-contrast');
+      }
+      if (localStorage.getItem('dyslexicFont') === 'true') {
+        document.body.classList.add('dyslexic-font');
+      }
+      if (localStorage.getItem('jobsVoiceEnabled') === 'true') {
+        startJobsVoiceNavigation();
+      }
+    }
+
+    // Initialize when page loads
+    document.addEventListener('DOMContentLoaded', function() {
+      const user = checkAuth();
+      if (user) {
+        debugLog('User authenticated: ' + user.name);
+        
+        setupSpacebarShortcut();
+        loadJobs();
+        setupJobHandlers();
+        setupAccessibilityListeners();
+        restorePreferences();
+        
+        // Add help toggle button
+        const helpBtn = document.createElement('button');
+        helpBtn.textContent = 'Jobs Voice Help';
+        helpBtn.className = 'btn btn-outline';
+        helpBtn.style.position = 'fixed';
+        helpBtn.style.bottom = '20px';
+        helpBtn.style.left = '20px';
+        helpBtn.style.zIndex = '1000';
+        helpBtn.onclick = toggleHelp;
+        document.body.appendChild(helpBtn);
+        
+        debugLog('Page initialization complete');
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AccessAbility - Community Support Platform</title>
+
+    <link rel="stylesheet" href="styles/main.css" />
+    <link rel="stylesheet" href="styles/accessibility.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Open+Dyslexic&display=swap" rel="stylesheet" />
+    <style>
+        /* Profile Button Styles */
+        .user-nav {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .profile-btn {
+            background: #4a90e2;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background-color 0.3s;
+        }
+
+        .profile-btn:hover {
+            background: #357abd;
+        }
+
+        /* Login Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            width: 90%;
+            max-width: 400px;
+            position: relative;
+            animation: modalSlideIn 0.3s ease-out;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .close-modal {
+            position: absolute;
+            right: 20px;
+            top: 15px;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #666;
+            background: none;
+            border: none;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+
+        .close-modal:hover {
+            background-color: #f0f0f0;
+            color: #333;
+        }
+
+        .login-form {
+            margin-top: 20px;
+        }
+
+        .login-form .form-group {
+            margin-bottom: 20px;
+        }
+
+        .login-form label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .login-form input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+            box-sizing: border-box;
+        }
+
+        .login-form input:focus {
+            outline: none;
+            border-color: #4a90e2;
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+        }
+
+        .login-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .btn-login {
+            background: #4a90e2;
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .btn-login:hover {
+            background: #357abd;
+        }
+
+        .btn-login:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .forgot-password {
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .forgot-password a {
+            color: #4a90e2;
+            text-decoration: none;
+        }
+
+        .forgot-password a:hover {
+            text-decoration: underline;
+        }
+
+        .modal-title {
+            margin: 0 0 10px 0;
+            color: #333;
+            font-size: 24px;
+        }
+
+        .modal-subtitle {
+            margin: 0 0 20px 0;
+            color: #666;
+            font-size: 16px;
+        }
+
+        .voice-login-status {
+            background: #f8f9fa;
+            border: 2px solid #4a90e2;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .voice-status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .pulse-animation {
+            width: 12px;
+            height: 12px;
+            background: #4a90e2;
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.95); opacity: 0.7; }
+            50% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(0.95); opacity: 0.7; }
+        }
+
+        .credentials-preview {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+            border: 1px solid #ddd;
+        }
+
+        .credentials-preview div {
+            margin: 5px 0;
+            padding: 3px 0;
+        }
+
+        .password-field {
+            position: relative;
+        }
+
+        .password-input-container {
+            position: relative;
+            width: 100%;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.2em;
+            padding: 5px;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+
+        .toggle-password:hover {
+            background-color: rgba(0, 0, 0, 0.1);
+        }
+
+        .toggle-password:focus {
+            outline: 2px solid #4a90e2;
+            outline-offset: 2px;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Accessibility Controls -->
+    <div id="accessibility-controls" class="accessibility-bar">
+        <button id="read-aloud-toggle" class="accessibility-btn" aria-label="Toggle Read Aloud">
+            🔊 Read Aloud
+        </button>
+        <button id="pause-read" class="accessibility-btn" aria-label="Pause Read Aloud">⏸️ Pause</button>
+        <button id="resume-read" class="accessibility-btn" aria-label="Resume Read Aloud">▶️ Resume</button>
+        <button id="voice-command-toggle" class="accessibility-btn" aria-label="Toggle Voice Commands">
+            🎤 Voice Commands
+        </button>
+        <button id="font-toggle" class="accessibility-btn" aria-label="Toggle Dyslexic Font">
+            🔤 Dyslexic Font
+        </button>
+        <button id="high-contrast-toggle" class="accessibility-btn" aria-label="Toggle High Contrast">
+            🎨 High Contrast
+        </button>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="main-nav" role="navigation">
+        <div class="nav-container">
+            <h1 class="logo">AccessAbility</h1>
+            <ul class="nav-menu">
+                <li><a href="index.html" class="nav-link">Home</a></li>
+                <li><a href="pages/community.html" class="nav-link">Community</a></li>
+                <li><a href="pages/jobs.html" class="nav-link">Jobs</a></li>
+                <li><a href="pages/map.html" class="nav-link">Accessibility Map</a></li>
+                <li><a href="pages/schemes.html" class="nav-link">Government Schemes</a></li>
+                <li><a href="pages/learning.html" class="nav-link">Learning Resources</a></li>
+                <li><a href="pages/profile.html" class="nav-link" id="profile-nav-link" style="display: none;">👤 Profile</a></li>
+            </ul>
+            <div class="auth-buttons">
+                <button id="login-btn" class="btn btn-outline">Login</button>
+                <button id="register-btn" class="btn btn-primary">Register</button>
+                <div id="user-nav" class="user-nav" style="display: none;">
+                    <button id="profile-btn" class="profile-btn">👤 My Profile</button>
+                    <button id="logout-btn" class="btn btn-outline">Logout</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main id="main-content">
+        <section class="hero">
+            <div class="hero-content">
+                <h2>Connecting Communities, Creating Opportunities</h2>
+                <p>
+                    A supportive platform for people with disabilities to connect, share stories, find mentors, and
+                    access job opportunities.
+                </p>
+                <div class="hero-buttons">
+                    <button class="btn btn-primary btn-large">Join Our Community</button>
+                    <button class="btn btn-secondary btn-large">Explore Features</button>
+                </div>
+            </div>
+            <div class="hero-image">
+                <img src="dis.jpg" alt="Diverse group of people collaborating" />
+            </div>
+        </section>
+
+        <section class="features">
+            <h2>Platform Features</h2>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    💬
+                    <h3>Community Stories</h3>
+                    <p>Share your experiences and connect with others who understand your journey.</p>
+                </div>
+                <div class="feature-card">
+                    👥
+                    <h3>Mentorship</h3>
+                    <p>Find mentors or become one to guide others in personal and professional growth.</p>
+                </div>
+                <div class="feature-card">
+                    💼
+                    <h3>Job Opportunities</h3>
+                    <p>Access disability-friendly job listings and connect with inclusive employers.</p>
+                </div>
+                <div class="feature-card">
+                    🗺️
+                    <h3>Accessibility Map</h3>
+                    <p>Discover and rate disability-friendly locations in your area.</p>
+                </div>
+                <div class="feature-card">
+                    📋
+                    <h3>Government Schemes</h3>
+                    <p>Access details on available government support programs and benefits.</p>
+                </div>
+                <div class="feature-card">
+                    📚
+                    <h3>Learning Resources</h3>
+                    <p>Find accessible educational materials and tutorials for all learning styles.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="accessibility-highlight">
+            <h2>Built with Accessibility in Mind</h2>
+            <div class="accessibility-features">
+                <div class="access-feature">
+                    🎤
+                    <h3>Voice Controls</h3>
+                    <p>Say "start voice login" to begin voice-based login.</p>
+                </div>
+                <div class="access-feature">
+                    ⌨️
+                    <h3>Keyboard Navigation</h3>
+                    <p>Single spacebar = pause reading, double spacebar = toggle voice commands.</p>
+                </div>
+                <div class="access-feature">
+                    👁️
+                    <h3>Visual Customization</h3>
+                    <p>Toggle high contrast mode and dyslexic-friendly fonts anytime.</p>
+                </div>
+                <div class="access-feature">
+                    🔊
+                    <h3>Screen Reader Friendly</h3>
+                    <p>Fully compatible with major screen readers with proper ARIA labels.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="main-footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>AccessAbility</h3>
+                <p>Creating inclusive spaces for everyone to connect, learn, and grow.</p>
+            </div>
+            <div class="footer-section">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="pages/community.html">Community</a></li>
+                    <li><a href="pages/jobs.html">Job Board</a></li>
+                    <li><a href="pages/map.html">Accessibility Map</a></li>
+                    <li><a href="pages/profile.html" id="footer-profile-link" style="display: none;">My Profile</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Support</h4>
+                <ul>
+                    <li><a href="#">Help Center</a></li>
+                    <li><a href="#">Accessibility Guide</a></li>
+                    <li><a href="#">Contact Us</a></li>
+                    <li><a href="#">Feedback</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2025 AccessAbility. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Login Modal -->
+    <div id="login-modal" class="modal" role="dialog" aria-labelledby="login-modal-title" style="display:none;">
+        <div class="modal-content">
+            <button class="close-modal" aria-label="Close login modal">&times;</button>
+            <h2 id="login-modal-title">Login to AccessAbility</h2>
+
+            <div id="voice-login-status" class="voice-login-status" style="display:none;">
+                <div class="voice-status-indicator">
+                    <span class="pulse-animation"></span>
+                    <span id="voice-status-text">Voice Login Active</span>
+                </div>
+                <div class="credentials-preview">
+                    <div>Email: <span id="preview-email">-</span></div>
+                    <div>Password: <span id="preview-password">-</span></div>
+                </div>
+                <button id="cancel-voice-login" class="btn btn-outline btn-small">Cancel Voice Login</button>
+            </div>
+
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="username">Email Address</label>
+                    <input type="email" id="username" name="username" required />
+                    <small>Just say your username (e.g., "john doe" becomes "johndoe@gmail.com")</small>
+                </div>
+
+                <div class="form-group password-field">
+                    <label for="password">Password</label>
+                    <div class="password-input-container">
+                        <input type="password" id="password" name="password" required />
+                        <button type="button" class="toggle-password" aria-label="Show password">👁️</button>
+                    </div>
+                    <small>Click the eye icon to show/hide password</small>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Login</button>
+                    <button type="button" id="speech-login" class="btn btn-outline">Voice Login</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Speech Feedback -->
+    <div id="speech-feedback" class="speech-feedback" aria-live="polite"></div>
+
+    <!-- Scripts -->
+    <script src="scripts/main.js"></script>
+    <script src="scripts/speech.js"></script>
+    <script>
+// User data storage
+let currentUser = null;
+
+// Login Modal Functionality
+function openLoginModal() {
+    const modal = document.getElementById('login-modal');
+    modal.style.display = 'block';
+    document.body.style.overflow = 'hidden';
+    document.getElementById('username').focus();
+}
+
+function closeLoginModal() {
+    const modal = document.getElementById('login-modal');
+    modal.style.display = 'none';
+    document.body.style.overflow = 'auto';
+}
+
+// Update UI for logged in state
+function updateUIForLogin(user) {
+    currentUser = user;
+    
+    // Show profile navigation
+    document.getElementById('user-nav').style.display = 'flex';
+    document.getElementById('profile-nav-link').style.display = 'block';
+    document.getElementById('footer-profile-link').style.display = 'block';
+    document.querySelector('.auth-buttons').style.display = 'none';
+    
+    // Store user in localStorage for persistence
+    localStorage.setItem('currentUser', JSON.stringify(user));
+}
+
+// Update UI for logout
+function updateUIForLogout() {
+    currentUser = null;
+    
+    // Hide profile navigation
+    document.getElementById('user-nav').style.display = 'none';
+    document.getElementById('profile-nav-link').style.display = 'none';
+    document.getElementById('footer-profile-link').style.display = 'none';
+    document.querySelector('.auth-buttons').style.display = 'flex';
+    
+    // Remove user from localStorage
+    localStorage.removeItem('currentUser');
+}
+
+// Check if user is logged in on page load
+function checkLoginStatus() {
+    const savedUser = localStorage.getItem('currentUser');
+    if (savedUser) {
+        const user = JSON.parse(savedUser);
+        updateUIForLogin(user);
+        
+        // Speak welcome message
+        if (window.speechSynthesis) {
+            const utterance = new SpeechSynthesisUtterance(
+                `Welcome back ${user.fullname || 'User'}. You can view and edit your profile. Say 'view profile' or 'edit profile' to manage your profile.`
+            );
+            utterance.lang = "en-IN";
+            window.speechSynthesis.speak(utterance);
+        }
+    }
+}
+
+// Login Form Handler
+document.getElementById('login-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const loginData = {
+        email: document.getElementById('username').value,
+        password: document.getElementById('password').value
+    };
+
+    console.log('Login attempt:', loginData);
+
+    // Show loading state
+    const loginBtn = document.querySelector('#login-form button[type="submit"]');
+    const originalText = loginBtn.textContent;
+    loginBtn.textContent = 'Signing In...';
+    loginBtn.disabled = true;
+
+    // Simulate login process
+    setTimeout(() => {
+        // Create user profile data
+        const user = {
+            email: loginData.email,
+            fullname: loginData.email.split('@')[0].replace('.', ' ').replace(/\b\w/g, l => l.toUpperCase()),
+            jobtitle: 'Software Developer',
+            about: 'Passionate about creating accessible technology for everyone.',
+            phone: '+1 (555) 123-4567',
+            location: 'New York, USA',
+            education: 'bachelors',
+            disabilities: ['visual'],
+            jobSeeking: 'active',
+            skills: ['JavaScript', 'React', 'Accessibility', 'Web Development'],
+            experience: '5+ years in web development with focus on accessibility',
+            posts: 12,
+            connections: 45,
+            profileViews: 128
+        };
+
+        // Update UI
+        updateUIForLogin(user);
+        document.getElementById('login-modal').style.display = 'none';
+        
+        // Speak success message with voice commands info
+        if (window.speechSynthesis) {
+            const utterance = new SpeechSynthesisUtterance(
+                "Login successful! You can now view and edit your profile. Say 'view profile' to see your details or 'edit profile' to update your information."
+            );
+            utterance.lang = "en-IN";
+            window.speechSynthesis.speak(utterance);
+        }
+        
+        loginBtn.textContent = originalText;
+        loginBtn.disabled = false;
+    }, 1500);
+});
+// Add this function to check login status globally
+function getCurrentUser() {
+    try {
+        return JSON.parse(localStorage.getItem('currentUser'));
+    } catch (e) {
+        return null;
+    }
+}
+
+// Update the isValidCommand function to allow profile commands
+function isValidCommand(text) {
+    if (!text || text.trim().length === 0) {
+        return false;
+    }
+
+    const trimmedText = text.trim().toLowerCase();
+    const now = Date.now();
+    
+    if (isSpeaking || isSystemSpeaking) {
+        log("Ignoring input during system speech:", trimmedText);
+        return false;
+    }
+
+    if (now - lastCommandTime < COMMAND_COOLDOWN) {
+        log("Command too soon, ignoring:", trimmedText);
+        consecutiveNoise++;
+        return false;
+    }
+
+    const currentUser = getCurrentUser();
+    const essentialCommands = [
+        'voice login', 'voice register', 'voice registration',
+        'open community', 'open jobs', 'open map', 'go home',
+        'read page', 'pause', 'resume', 'stop', 'help',
+        'disable voice', 'stop voice', 'login', 'register'
+    ];
+    
+    // Always include profile commands - they'll check login status separately
+    essentialCommands.push('view profile', 'show profile', 'my profile', 'edit profile', 'voice edit');
+    
+    if (essentialCommands.some(command => trimmedText.includes(command))) {
+        log("Allowing essential command:", trimmedText);
+        consecutiveNoise = 0;
+        lastCommandTime = now;
+        return true;
+    }
+
+    if (isLikelyTTS(trimmedText)) {
+        consecutiveNoise++;
+        return false;
+    }
+
+    if (trimmedText.length > 2) {
+        consecutiveNoise = 0;
+        lastCommandTime = now;
+        return true;
+    }
+
+    consecutiveNoise++;
+    return false;
+}
+// Voice command handlers for profile
+function handleVoiceCommand(command) {
+    const normalizedCommand = command.toLowerCase().trim();
+    
+    if (normalizedCommand.includes('view profile') || normalizedCommand.includes('show profile')) {
+        if (currentUser) {
+            window.location.href = 'pages/profile.html';
+            if (window.speechSynthesis) {
+                const utterance = new SpeechSynthesisUtterance("Opening your profile.");
+                utterance.lang = "en-IN";
+                window.speechSynthesis.speak(utterance);
+            }
+        } else {
+            alert('Please login first to view your profile.');
+        }
+    } else if (normalizedCommand.includes('edit profile')) {
+        if (currentUser) {
+            window.location.href = 'pages/edit-profile.html';
+            if (window.speechSynthesis) {
+                const utterance = new SpeechSynthesisUtterance("Opening profile editor.");
+                utterance.lang = "en-IN";
+                window.speechSynthesis.speak(utterance);
+            }
+        } else {
+            alert('Please login first to edit your profile.');
+        }
+    }
+}
+
+// Global function for voice login submission
+window.submitVoiceLogin = function(email, password) {
+    console.log('Voice login submission:', email, password);
+
+    // Show loading state
+    const loginBtn = document.querySelector('.btn-login');
+    if (loginBtn) {
+        const originalText = loginBtn.textContent;
+        loginBtn.textContent = 'Signing In...';
+        loginBtn.disabled = true;
+    }
+
+    // Simulate login process
+    setTimeout(() => {
+        if (email && password) {
+            // Create user profile data
+            const user = {
+                email: email,
+                fullname: email.split('@')[0].replace('.', ' ').replace(/\b\w/g, l => l.toUpperCase()),
+                jobtitle: 'Software Developer',
+                about: 'Passionate about creating accessible technology for everyone.',
+                phone: '+1 (555) 123-4567',
+                location: 'New York, USA',
+                education: 'bachelors',
+                disabilities: ['visual'],
+                jobSeeking: 'active',
+                skills: ['JavaScript', 'React', 'Accessibility', 'Web Development'],
+                experience: '5+ years in web development with focus on accessibility',
+                posts: 12,
+                connections: 45,
+                profileViews: 128
+            };
+
+            // Update UI for logged in state
+            updateUIForLogin(user);
+            
+            // Close modal
+            closeLoginModal();
+            
+            // Speak success message
+            if (window.speechSynthesis) {
+                const utterance = new SpeechSynthesisUtterance(
+                    "Voice login successful! Welcome back. You can now view and edit your profile. Say 'view profile' to see your details or 'edit profile' to update your information."
+                );
+                utterance.lang = "en-IN";
+                window.speechSynthesis.speak(utterance);
+            }
+            
+            // Show visual feedback
+            showSpeechFeedback("Voice login successful!");
+            
+            // End voice login process
+            if (typeof window.endVoiceLogin === 'function') {
+                window.endVoiceLogin();
+            }
+            
+            // Restart main voice mode
+            setTimeout(() => {
+                if (typeof window.startVoiceMode === 'function') {
+                    window.startVoiceMode();
+                }
+            }, 3000);
+            
+        } else {
+            // Login failed
+            if (window.speechSynthesis) {
+                const utterance = new SpeechSynthesisUtterance("Voice login failed. Please try again.");
+                utterance.lang = "en-IN";
+                window.speechSynthesis.speak(utterance);
+            }
+            
+            showSpeechFeedback("Voice login failed");
+            
+            // Restart voice login for retry
+            setTimeout(() => {
+                if (typeof window.startVoiceLogin === 'function') {
+                    window.startVoiceLogin();
+                }
+            }, 3000);
+        }
+        
+        // Reset login button
+        if (loginBtn) {
+            loginBtn.textContent = originalText;
+            loginBtn.disabled = false;
+        }
+    }, 2000);
+};
+
+function showSpeechFeedback(text) {
+    const speechFeedback = document.getElementById("speech-feedback");
+    if (!speechFeedback) return;
+    speechFeedback.textContent = text;
+    speechFeedback.style.display = "block";
+    clearTimeout(speechFeedback._t);
+    speechFeedback._t = setTimeout(() => { 
+        speechFeedback.style.display = "none"; 
+    }, 4000);
+    console.log("Feedback:", text);
+}
+
+// Initialize all functionality when DOM is loaded
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('DOM loaded - initializing home page functionality');
+    
+    // Check login status
+    checkLoginStatus();
+    
+    // Login button in navigation - opens modal
+    const loginBtn = document.getElementById('login-btn');
+    if (loginBtn) {
+        loginBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            openLoginModal();
+        });
+    }
+    
+    // Register button in navigation
+    const registerBtn = document.getElementById('register-btn');
+    if (registerBtn) {
+        registerBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            window.location.href = 'pages/register.html';
+        });
+    }
+    
+    // Profile button
+    const profileBtn = document.getElementById('profile-btn');
+    if (profileBtn) {
+        profileBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            window.location.href = 'pages/profile.html';
+        });
+    }
+    
+    // Profile navigation link
+    const profileNavLink = document.getElementById('profile-nav-link');
+    if (profileNavLink) {
+        profileNavLink.addEventListener('click', function(e) {
+            e.preventDefault();
+            window.location.href = 'pages/profile.html';
+        });
+    }
+    
+    // Logout button
+    const logoutBtn = document.getElementById('logout-btn');
+    if (logoutBtn) {
+        logoutBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            updateUIForLogout();
+            alert('Logged out successfully.');
+        });
+    }
+    
+    // Modal close functionality
+    const modal = document.getElementById('login-modal');
+    const closeBtn = document.querySelector('.close-modal');
+    
+    if (closeBtn) {
+        closeBtn.addEventListener('click', closeLoginModal);
+    }
+    
+    // Close modal when clicking outside
+    if (modal) {
+        modal.addEventListener('click', function(e) {
+            if (e.target === modal) {
+                closeLoginModal();
+            }
+        });
+    }
+    
+    // Close modal with Escape key
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && modal.style.display === 'block') {
+            closeLoginModal();
+        }
+    });
+    
+    // Password toggle functionality
+    const toggleBtn = document.querySelector('.toggle-password');
+    if (toggleBtn) {
+        toggleBtn.addEventListener('click', function() {
+            const passwordField = document.getElementById('password');
+            if (passwordField) {
+                if (passwordField.type === 'password') {
+                    passwordField.type = 'text';
+                    this.innerHTML = '👁️‍🗨️';
+                    this.setAttribute('aria-label', 'Hide password');
+                } else {
+                    passwordField.type = 'password';
+                    this.innerHTML = '👁️';
+                    this.setAttribute('aria-label', 'Show password');
+                }
+            }
+        });
+    }
+    
+    // Voice login button
+    const speechLoginBtn = document.getElementById('speech-login');
+    if (speechLoginBtn) {
+        speechLoginBtn.addEventListener('click', function() {
+            if (typeof window.startVoiceLogin === 'function') {
+                window.startVoiceLogin();
+            } else {
+                alert('Voice login feature not available.');
+            }
+        });
+    }
+    
+    // Cancel voice login
+    const cancelVoiceLoginBtn = document.getElementById('cancel-voice-login');
+    if (cancelVoiceLoginBtn) {
+        cancelVoiceLoginBtn.addEventListener('click', function() {
+            if (typeof window.stopVoiceLogin === 'function') {
+                window.stopVoiceLogin();
+            }
+        });
+    }
+    
+    // Initialize voice commands for profile
+    if (typeof window.addVoiceCommand === 'function') {
+        window.addVoiceCommand('view profile', () => handleVoiceCommand('view profile'));
+        window.addVoiceCommand('edit profile', () => handleVoiceCommand('edit profile'));
+    }
+});
+</script>
+</body>
+</html>

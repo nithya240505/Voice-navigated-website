@@ -1,0 +1,442 @@
+/* accessibility.css - Clean and Fixed Version */
+
+/* Dyslexic Font Styles */
+body.dyslexic-font {
+    font-family: "OpenDyslexic", "Comic Sans MS", cursive, sans-serif;
+    letter-spacing: 1px;
+    line-height: 1.8;
+    word-spacing: 2px;
+}
+
+body.dyslexic-font h1,
+body.dyslexic-font h2,
+body.dyslexic-font h3,
+body.dyslexic-font h4,
+body.dyslexic-font h5,
+body.dyslexic-font h6 {
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    line-height: 1.6;
+}
+
+body.dyslexic-font p {
+    font-size: 1.1em;
+    margin-bottom: 1.2em;
+}
+
+/* Standard Font Styles (default) */
+body:not(.dyslexic-font) {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    letter-spacing: normal;
+    line-height: 1.6;
+    word-spacing: normal;
+}
+
+/* High Contrast Mode */
+body.high-contrast {
+    background-color: #000000 !important;
+    color: #ffffff !important;
+}
+
+body.high-contrast .header,
+body.high-contrast .hero,
+body.high-contrast .features,
+body.high-contrast .footer {
+    background-color: #000000 !important;
+    color: #ffffff !important;
+    border: 2px solid #ffff00 !important;
+}
+
+body.high-contrast .btn-primary {
+    background-color: #ffff00 !important;
+    color: #000000 !important;
+    border: 2px solid #ffffff !important;
+    font-weight: bold;
+}
+
+body.high-contrast .btn-outline {
+    background-color: #000000 !important;
+    color: #ffff00 !important;
+    border: 2px solid #ffff00 !important;
+}
+
+body.high-contrast .accessibility-bar {
+    background-color: #000000 !important;
+    border: 2px solid #ffff00 !important;
+}
+
+body.high-contrast .accessibility-btn {
+    background-color: #000000 !important;
+    color: #ffff00 !important;
+    border: 1px solid #ffff00 !important;
+}
+
+body.high-contrast .accessibility-btn:hover {
+    background-color: #ffff00 !important;
+    color: #000000 !important;
+}
+
+body.high-contrast .modal-content {
+    background-color: #000000 !important;
+    color: #ffffff !important;
+    border: 3px solid #ffff00 !important;
+}
+
+body.high-contrast input,
+body.high-contrast textarea,
+body.high-contrast select {
+    background-color: #000000 !important;
+    color: #ffffff !important;
+    border: 2px solid #ffff00 !important;
+}
+
+body.high-contrast input::placeholder {
+    color: #cccccc !important;
+}
+
+/* Normal Contrast Mode (default) */
+body:not(.high-contrast) {
+    background-color: #ffffff;
+    color: #333333;
+}
+
+body:not(.high-contrast) .btn-primary {
+    background-color: #2e86ab;
+    color: white;
+}
+
+body:not(.high-contrast) .btn-outline {
+    background-color: transparent;
+    color: #2e86ab;
+    border: 2px solid #2e86ab;
+}
+
+/* Animations */
+@keyframes fadeInOut {
+    0% { opacity: 0; }
+    20% { opacity: 1; }
+    80% { opacity: 1; }
+    100% { opacity: 0; }
+}
+
+@keyframes pulse {
+    0% { transform: scale(0.8); opacity: 1; }
+    50% { transform: scale(1.2); opacity: 0.7; }
+    100% { transform: scale(0.8); opacity: 1; }
+}
+
+/* Temporary Feedback */
+.temporary-feedback {
+    animation: fadeInOut 2s ease-in-out;
+}
+
+/* Enhanced Speech Feedback */
+.speech-feedback {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #2e86ab;
+    color: white;
+    padding: 15px 25px;
+    border-radius: 8px;
+    z-index: 10000;
+    font-size: 1rem;
+    text-align: center;
+    max-width: 80%;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.speech-feedback.active {
+    opacity: 1;
+}
+
+.speech-feedback.error {
+    background-color: #e74c3c;
+}
+
+/* Voice Login Status */
+.voice-login-status {
+    background: #f8f9fa;
+    border: 2px solid #2e86ab;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.voice-status-indicator {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.pulse-animation {
+    width: 12px;
+    height: 12px;
+    background: #2e86ab;
+    border-radius: 50%;
+    animation: pulse 1.5s infinite;
+}
+
+/* Read Aloud Active State */
+body.read-aloud-active * {
+    cursor: pointer !important;
+}
+
+body.read-aloud-active p:hover,
+body.read-aloud-active li:hover,
+body.read-aloud-active h1:hover,
+body.read-aloud-active h2:hover,
+body.read-aloud-active h3:hover {
+    background-color: rgba(46, 134, 171, 0.1) !important;
+}
+
+/* Focus styles for accessibility */
+button:focus, 
+a:focus,
+input:focus,
+textarea:focus,
+select:focus {
+    outline: 3px solid #2e86ab !important;
+    outline-offset: 3px !important;
+}
+
+/* Skip Link */
+.skip-link {
+    position: absolute;
+    top: -40px;
+    left: 6px;
+    background: #2e86ab;
+    color: white;
+    padding: 8px 12px;
+    text-decoration: none;
+    border-radius: 4px;
+    z-index: 10000;
+    transition: top 0.3s ease;
+}
+
+.skip-link:focus {
+    top: 6px;
+}
+
+/* Modal enhancements */
+.modal {
+    background-color: rgba(0, 0, 0, 0.7);
+}
+
+.modal-content {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+/* High contrast specific modal styles */
+body.high-contrast .modal {
+    background-color: rgba(0, 0, 0, 0.9) !important;
+}
+
+body.high-contrast .modal-content {
+    background-color: #000000 !important;
+    color: #ffffff !important;
+    border: 3px solid #ffff00 !important;
+}
+
+/* Login instructions styling */
+.login-instructions {
+    background: #f8f9fa;
+    border-radius: 8px;
+    padding: 15px;
+    margin-top: 20px;
+    border-left: 4px solid #2e86ab;
+}
+
+body.high-contrast .login-instructions {
+    background: #222222 !important;
+    border-left: 4px solid #ffff00 !important;
+}
+
+.login-instructions h3 {
+    color: #2e86ab;
+    margin-bottom: 10px;
+}
+
+body.high-contrast .login-instructions h3 {
+    color: #ffff00 !important;
+}
+
+.login-instructions ul {
+    text-align: left;
+    margin: 0;
+    padding-left: 20px;
+}
+
+.login-instructions li {
+    margin-bottom: 8px;
+    line-height: 1.4;
+}
+
+/* Password Field with Toggle */
+/* Password Field with Toggle - IMPROVED */
+.password-field {
+    position: relative;
+    width: 100%;
+}
+
+.password-field input {
+    padding-right: 50px !important;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.toggle-password {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 18px;
+    padding: 6px 8px;
+    border-radius: 4px;
+    transition: all 0.2s ease;
+    z-index: 2;
+}
+
+.toggle-password:hover {
+    background-color: rgba(0, 0, 0, 0.08);
+}
+
+.toggle-password:active {
+    transform: translateY(-50%) scale(0.92);
+}
+
+.toggle-password:focus {
+    outline: 2px solid #2e86ab;
+    outline-offset: 2px;
+}
+
+/* High Contrast Mode */
+body.high-contrast .toggle-password {
+    color: #ffff00 !important;
+    border: 1px solid #ffff00 !important;
+}
+
+body.high-contrast .toggle-password:hover {
+    background-color: #ffff00 !important;
+    color: #000000 !important;
+}
+
+body.high-contrast .toggle-password:focus {
+    outline: 2px solid #ffff00 !important;
+    outline-offset: 2px !important;
+}
+
+/* Dyslexic Font Adjustment */
+body.dyslexic-font .toggle-password {
+    font-size: 20px;
+    padding: 8px 10px;
+}
+
+body.high-contrast .toggle-password {
+    color: #ffff00 !important;
+}
+
+body.high-contrast .toggle-password:hover {
+    background-color: rgba(255, 255, 0, 0.2) !important;
+}
+
+/* Voice Login Active States */
+.voice-login-active {
+    border: 2px solid #2e86ab !important;
+}
+
+.modal.voice-login-active {
+    background-color: rgba(46, 134, 171, 0.1);
+}
+
+/* Form enhancements */
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+}
+
+.form-group small {
+    display: block;
+    margin-top: 0.25rem;
+    color: #666;
+    font-size: 0.85rem;
+}
+/* Enhanced password field styling */
+.password-field {
+    position: relative;
+}
+
+.toggle-password {
+    position: absolute;
+    right: 10px;
+    top: 35px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 1.2em;
+    padding: 5px;
+    border-radius: 4px;
+    transition: background-color 0.2s;
+}
+
+.toggle-password:hover {
+    background-color: rgba(0, 0, 0, 0.1);
+}
+
+.toggle-password:focus {
+    outline: 2px solid #4a90e2;
+    outline-offset: 2px;
+}
+
+.password-field small {
+    display: block;
+    margin-top: 5px;
+    color: #666;
+    font-size: 0.85em;
+}
+body.high-contrast .form-group small {
+    color: #cccccc !important;
+}
+
+/* Voice Registration Status */
+.voice-register-status {
+    background: #f8f9fa;
+    border: 2px solid #2e86ab;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 20px;
+}
+
+.credentials-preview {
+    margin: 1rem 0;
+    padding: 1rem;
+    background: white;
+    border-radius: 4px;
+    border: 1px solid #dee2e6;
+}
+
+body.high-contrast .credentials-preview {
+    background: #222222 !important;
+    border: 1px solid #ffff00 !important;
+}
+
+.credentials-preview div {
+    margin: 0.5rem 0;
+    font-family: monospace;
+}

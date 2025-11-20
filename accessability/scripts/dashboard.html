@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - AccessAbility</title>
+    <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+    <nav class="main-nav">
+        <div class="nav-container">
+            <h1 class="logo">AccessAbility</h1>
+            <div class="nav-menu">
+                <a href="index.html" class="nav-link">Home</a>
+                <button id="logout-btn" class="btn btn-outline">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <main id="main-content">
+        <section class="dashboard">
+            <div class="container">
+                <h2>Welcome to Your Dashboard</h2>
+                <div id="user-profile" class="profile-card">
+                    <h3>Your Profile</h3>
+                    <div id="profile-details"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // Check if user is logged in
+        const user = JSON.parse(sessionStorage.getItem('user'));
+        if (!user) {
+            window.location.href = 'index.html';
+        }
+
+        // Display user profile
+        document.getElementById('profile-details').innerHTML = `
+            <p><strong>Email:</strong> ${user.email}</p>
+            <p><strong>Phone:</strong> ${user.phone || 'Not provided'}</p>
+            <p><strong>Education:</strong> ${user.education || 'Not provided'}</p>
+            <p><strong>Job Seeking:</strong> ${user.job_seeking === 'yes' ? 'Yes' : 'No'}</p>
+            <p><strong>Disabilities:</strong> ${user.disabilities ? user.disabilities.join(', ') : 'Not provided'}</p>
+        `;
+
+        // Logout functionality
+        document.getElementById('logout-btn').addEventListener('click', function() {
+            sessionStorage.removeItem('user');
+            window.location.href = 'index.html';
+        });
+    </script>
+</body>
+</html>

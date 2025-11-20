@@ -1,0 +1,1610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Government Schemes - AccessAbility</title>
+  <link rel="stylesheet" href="../styles/main.css" />
+  <link rel="stylesheet" href="../styles/accessibility.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Open+Dyslexic&display=swap" rel="stylesheet" />
+  <style>
+    .scheme-form, .apply-form { margin: 2rem 0; padding: 1.5rem; background: white; border-radius: 12px; box-shadow: var(--shadow-sm); }
+    .scheme-input { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ddd; border-radius: 8px; }
+    .scheme-list { display: flex; flex-direction: column; gap: 1.5rem; }
+    .scheme { background: white; padding: 1.5rem; border-radius: 12px; box-shadow: var(--shadow-sm); }
+    .scheme-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .scheme-actions { display: flex; gap: 1rem; margin-top: 12px; }
+    .action-btn { background: none; border: none; font-size: 1.2rem; cursor: pointer; }
+    .comments { margin-top: 1rem; padding-left: 2rem; border-left: 2px solid #eee; }
+    .comment { margin: 8px 0; font-size: 0.9rem; }
+    .comment-input { display: flex; gap: 8px; margin-top: 12px; }
+    .comment-input input { flex: 1; padding: 8px; border: 1px solid #ddd; border-radius: 6px; }
+    .comment-input button { padding: 8px 16px; }
+    .apply-success { background: #d4edda; color: #155724; padding: 1rem; border-radius: 8px; margin: 1rem 0; display: none; }
+    .scheme-actions button {
+      padding: 8px 12px;
+      border-radius: 6px;
+    }
+
+    .liked {
+      color: blue;
+      font-weight: bold;
+    }
+
+    .disliked {
+      color: red;
+      font-weight: bold;
+    }
+    .comments-section {
+      margin-top: 1rem;
+      padding-left: 1rem;
+      border-left: 2px solid #ddd;
+    }
+
+    .comment {
+      margin-bottom: 6px;
+    }
+
+    .comment-input {
+      margin-top: 10px;
+      display: flex;
+      gap: 6px;
+    }
+
+    /* Voice Navigation Styles */
+    .voice-navigation-active {
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      background: #4a90e2;
+      color: white;
+      padding: 10px 15px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      z-index: 1000;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+      animation: pulse 2s infinite;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .voice-navigation-inactive {
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      background: #666;
+      color: white;
+      padding: 10px 15px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      z-index: 1000;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+    .voice-command-help {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: white;
+      border: 2px solid #4a90e2;
+      border-radius: 10px;
+      padding: 15px;
+      max-width: 300px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      z-index: 1000;
+      display: none;
+    }
+    .voice-command-help h4 {
+      margin: 0 0 10px 0;
+      color: #4a90e2;
+    }
+    .voice-command-help ul {
+      margin: 0;
+      padding-left: 20px;
+    }
+    .voice-command-help li {
+      margin: 5px 0;
+      font-size: 0.9rem;
+    }
+    .close-help {
+      position: absolute;
+      top: 5px;
+      right: 10px;
+      background: none;
+      border: none;
+      font-size: 1.2rem;
+      cursor: pointer;
+      color: #666;
+    }
+    .schemes-commands {
+      background: #e8f4ff;
+      border-left: 4px solid #4a90e2;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 4px;
+    }
+    .voice-control-btn {
+      background: rgba(255,255,255,0.2);
+      border: 1px solid rgba(255,255,255,0.3);
+      color: white;
+      padding: 4px 8px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .voice-control-btn:hover {
+      background: rgba(255,255,255,0.3);
+    }
+    .voice-toggle-container {
+      position: fixed;
+      top: 70px;
+      right: 20px;
+      z-index: 1000;
+    }
+    .voice-toggle-btn {
+      background: #4a90e2;
+      color: white;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+      transition: all 0.3s ease;
+    }
+    .voice-toggle-btn:hover {
+      background: #357abd;
+      transform: translateY(-2px);
+    }
+    .voice-toggle-btn.off {
+      background: #666;
+    }
+    .voice-toggle-btn.off:hover {
+      background: #555;
+    }
+    .schemes-voice-indicator {
+      position: fixed;
+      top: 120px;
+      right: 20px;
+      background: #4a90e2;
+      color: white;
+      padding: 8px 12px;
+      border-radius: 15px;
+      font-size: 0.8rem;
+      z-index: 1000;
+      display: none;
+    }
+    .spacebar-indicator {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.8);
+      color: white;
+      padding: 10px 20px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      z-index: 1000;
+      display: none;
+    }
+    .scheme.active {
+      border: 3px solid #4a90e2;
+      box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.3);
+    }
+    .debug-console {
+      position: fixed;
+      bottom: 10px;
+      left: 10px;
+      background: #f8f9fa;
+      border: 1px solid #ddd;
+      padding: 10px;
+      border-radius: 5px;
+      max-width: 300px;
+      max-height: 200px;
+      overflow-y: auto;
+      font-size: 12px;
+      z-index: 1000;
+      display: none;
+    }
+
+    /* High Contrast Mode Styles */
+    .high-contrast {
+      background: #000 !important;
+      color: #fff !important;
+    }
+    .high-contrast .scheme,
+    .high-contrast .scheme-form,
+    .high-contrast .apply-form {
+      background: #000 !important;
+      color: #fff !important;
+      border: 2px solid #ffff00 !important;
+    }
+    .high-contrast .scheme-input,
+    .high-contrast .comment-text-input {
+      background: #000 !important;
+      color: #fff !important;
+      border: 2px solid #ffff00 !important;
+    }
+    .high-contrast .btn {
+      background: #ffff00 !important;
+      color: #000 !important;
+      border: 2px solid #ffff00 !important;
+    }
+    .high-contrast .action-btn {
+      background: #000 !important;
+      color: #ffff00 !important;
+      border: 1px solid #ffff00 !important;
+    }
+    .high-contrast .modal-content {
+      background: #000 !important;
+      color: #fff !important;
+      border: 3px solid #ffff00 !important;
+    }
+
+    /* Dyslexic Font Mode */
+    .dyslexic-font {
+      font-family: 'Open Dyslexic', Arial, sans-serif !important;
+      letter-spacing: 1px;
+      line-height: 1.6;
+    }
+
+    /* Focus indicators */
+    .scheme-input:focus,
+    .comment-text-input:focus,
+    .btn:focus,
+    .action-btn:focus {
+      outline: 3px solid #4a90e2;
+      outline-offset: 2px;
+    }
+
+    /* Reduced motion support */
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Accessibility Bar -->
+  <div id="accessibility-controls" class="accessibility-bar">
+    <button id="read-aloud-toggle" class="accessibility-btn">Read Aloud</button>
+    <button id="pause-read" class="accessibility-btn">Pause</button>
+    <button id="resume-read" class="accessibility-btn">Resume</button>
+    <button id="voice-command-toggle" class="accessibility-btn">Voice Commands</button>
+    <button id="font-toggle" class="accessibility-btn">Dyslexic Font</button>
+    <button id="high-contrast-toggle" class="accessibility-btn">High Contrast</button>
+    
+  </div>
+
+  <!-- Spacebar Indicator -->
+  <div id="spacebar-indicator" class="spacebar-indicator">
+    Press Spacebar 3 times to activate Voice Navigation
+  </div>
+
+  <!-- Schemes Voice Navigation Indicator -->
+  <div id="schemes-voice-indicator" class="schemes-voice-indicator">
+    🎤 Schemes Voice Active
+  </div>
+
+  <!-- Voice Navigation Indicator -->
+  <div id="voice-navigation-indicator" class="voice-navigation-active" style="display: none;">
+    <span>🎤 Schemes Voice Navigation Active</span>
+    <button class="voice-control-btn" onclick="stopSchemesVoiceNavigation()">Turn Off</button>
+  </div>
+
+  <div id="voice-navigation-inactive" class="voice-navigation-inactive" style="display: none;">
+    <span>🔇 Voice Navigation Off</span>
+    <button class="voice-control-btn" onclick="startSchemesVoiceNavigation()">Turn On</button>
+  </div>
+
+  <!-- Voice Toggle Button -->
+  <div class="voice-toggle-container">
+    <button id="voice-toggle-btn" class="voice-toggle-btn" onclick="toggleSchemesVoiceNavigation()">
+      🎤 Turn On Schemes Voice
+    </button>
+  </div>
+
+  <!-- Voice Command Help -->
+  <div id="voice-command-help" class="voice-command-help">
+    <button class="close-help" onclick="toggleHelp()">×</button>
+    <h4>Schemes Voice Commands</h4>
+    <div class="schemes-commands">
+      <strong>Scheme Navigation:</strong>
+      <ul>
+        <li><strong>"Next scheme"</strong> - Go to next scheme</li>
+        <li><strong>"Previous scheme"</strong> - Go to previous scheme</li>
+        <li><strong>"Open link"</strong> - Open scheme application link</li>
+        <li><strong>"Skip"</strong> - Skip to next scheme</li>
+        <li><strong>"Read scheme"</strong> - Read current scheme details again</li>
+        <li><strong>"View schemes"</strong> - Read all schemes overview</li>
+        <li><strong>"Read comments"</strong> - Read comments on current scheme</li>
+      </ul>
+    </div>
+    <div class="schemes-commands">
+      <strong>Create Schemes:</strong>
+      <ul>
+        <li><strong>"Create scheme"</strong> - Start creating a new scheme</li>
+        <li><strong>Speak your scheme details</strong> - Converts speech to text</li>
+        <li><strong>"Post scheme"</strong> - Publish your scheme</li>
+        <li><strong>"Cancel scheme"</strong> - Cancel scheme creation</li>
+      </ul>
+    </div>
+    <strong>General Commands:</strong>
+    <ul>
+      <li><strong>"Help"</strong> - Show this help</li>
+      <li><strong>"Stop schemes"</strong> - Stop schemes navigation</li>
+      <li><strong>"Turn off voice"</strong> - Turn off voice navigation</li>
+      <li><strong>"Turn on voice"</strong> - Turn on voice navigation</li>
+    </ul>
+    <div class="schemes-commands">
+      <strong>Keyboard Shortcut:</strong>
+      <ul>
+        <li><strong>Press Spacebar 3 times</strong> - Toggle Voice Navigation</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Debug Console -->
+  <div id="debug-console" class="debug-console"></div>
+
+  <!-- Navigation -->
+  <nav class="main-nav">
+    <div class="nav-container">
+      <h1 class="logo">AccessAbility</h1>
+      <ul class="nav-menu">
+        <li><a href="../index.html" class="nav-link">Home</a></li>
+        <li><a href="community.html" class="nav-link">Community</a></li>
+        <li><a href="jobs.html" class="nav-link">Jobs</a></li>
+        <li><a href="map.html" class="nav-link">Accessibility Map</a></li>
+        <li><a href="schemes.html" class="nav-link">Government Schemes</a></li>
+        <li><a href="learning.html" class="nav-link">Learning Resources</a></li>
+      </ul>
+      <div class="auth-buttons">
+        <button id="logout-btn" class="btn btn-outline">Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main-content">
+    <h2>Government Schemes</h2>
+
+    <!-- POST SCHEME FORM -->
+    <div class="scheme-form">
+      <input type="text" id="scheme-title" class="scheme-input" placeholder="Scheme Title" required />
+      <textarea id="scheme-description" class="scheme-input" rows="3" placeholder="Scheme Description"></textarea>
+      <input type="text" id="scheme-organization" class="scheme-input" placeholder="Organization" />
+      <input type="text" id="scheme-location" class="scheme-input" placeholder="Location" />
+      <input type="url" id="scheme-link" class="scheme-input" placeholder="Application Link (Optional)" />
+      <button id="post-scheme-btn" class="btn btn-primary" style="margin-top: 10px;">Post Scheme</button>
+    </div>
+
+    <!-- Schemes List -->
+    <div id="schemes-container" class="scheme-list"></div>
+    
+    <!-- APPLY MODAL -->
+    <div id="apply-modal" class="modal" style="display:none;">
+      <div class="modal-content" style="max-width: 500px;">
+        <button class="close-modal" id="close-apply">&times;</button>
+        <h3>Apply for Scheme</h3>
+        <div class="apply-form">
+          <p><strong>Email:</strong> <span id="apply-email"></span></p>
+
+          <p><strong>Phone:</strong>
+            <input type="text" id="apply-phone" class="scheme-input" placeholder="Enter phone number" />
+          </p>
+
+          <p><strong>Additional Info:</strong>
+            <textarea id="apply-info" class="scheme-input" rows="3" placeholder="Any additional information for your application"></textarea>
+          </p>
+
+          <button id="submit-apply" class="btn btn-primary">Submit Application</button>
+
+          <div id="apply-success" class="apply-success">Applied successfully!</div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="main-footer">
+    <div class="footer-content">
+      <div class="footer-section">
+        <h3>AccessAbility</h3>
+        <p>Creating inclusive opportunities.</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 AccessAbility. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <div id="speech-feedback" class="speech-feedback" aria-live="polite"></div>
+
+  <!-- Scripts -->
+  <script>
+    // Debug function
+    function debugLog(message) {
+      console.log(message);
+      const debugConsole = document.getElementById('debug-console');
+      if (debugConsole) {
+        debugConsole.innerHTML += `<div>${new Date().toLocaleTimeString()}: ${message}</div>`;
+        debugConsole.scrollTop = debugConsole.scrollHeight;
+      }
+    }
+
+    // Show debug console (remove in production)
+    document.getElementById('debug-console').style.display = 'block';
+    debugLog('Page loaded');
+
+    // Voice Navigation State
+    let schemesVoice = {
+      active: false,
+      currentSchemeIndex: 0,
+      schemes: [],
+      isCreatingScheme: false,
+      isApplying: false,
+      currentAction: null,
+      schemeTitle: '',
+      schemeDescription: '',
+      schemeOrganization: '',
+      schemeLocation: '',
+      schemeLink: '',
+      commentContent: '',
+      currentSchemeId: null,
+      speechQueue: [],
+      isSpeaking: false,
+      recognition: null,
+      isListening: false,
+      spacebarCount: 0,
+      spacebarTimer: null,
+      // NEW: For enhanced link navigation
+      isReadingLinks: false,
+      currentLinkIndex: 0,
+      availableLinks: []
+    };
+
+    // Track liked schemes and comments
+    let likedSchemes = JSON.parse(localStorage.getItem('likedSchemes') || '{}');
+    let allSchemeComments = JSON.parse(localStorage.getItem('schemeComments') || '{}');
+
+    // Check if user is logged in
+    function checkAuth() {
+      // For demo purposes, create a mock user if none exists
+      if (!localStorage.getItem('currentUser')) {
+        localStorage.setItem('currentUser', JSON.stringify({
+          name: 'Demo User',
+          email: 'demo@example.com'
+        }));
+      }
+      return JSON.parse(localStorage.getItem('currentUser'));
+    }
+
+    // Logout functionality
+    document.getElementById('logout-btn').addEventListener('click', function() {
+      localStorage.removeItem('currentUser');
+      localStorage.removeItem('likedSchemes');
+      localStorage.removeItem('schemeComments');
+      localStorage.removeItem('schemesVoiceEnabled');
+      window.location.href = '../index.html';
+    });
+
+    // Spacebar triple-press detection
+    function setupSpacebarShortcut() {
+      document.addEventListener('keydown', function(event) {
+        if (event.code === 'Space') {
+          event.preventDefault();
+          
+          clearTimeout(schemesVoice.spacebarTimer);
+          schemesVoice.spacebarCount++;
+          
+          document.getElementById('spacebar-indicator').style.display = 'block';
+          document.getElementById('spacebar-indicator').textContent = 
+            `Press Spacebar ${3 - schemesVoice.spacebarCount} more times to activate Voice Navigation`;
+          
+          if (schemesVoice.spacebarCount === 3) {
+            if (schemesVoice.active) {
+              stopSchemesVoiceNavigation();
+            } else {
+              startSchemesVoiceNavigation();
+            }
+            schemesVoice.spacebarCount = 0;
+            document.getElementById('spacebar-indicator').style.display = 'none';
+          }
+          
+          schemesVoice.spacebarTimer = setTimeout(() => {
+            schemesVoice.spacebarCount = 0;
+            document.getElementById('spacebar-indicator').style.display = 'none';
+          }, 1000);
+        }
+      });
+    }
+
+    // Get fallback schemes for demo
+    function getFallbackSchemes() {
+      return [
+        {
+          id: '1',
+          title: 'Access to Work',
+          organization: 'Department for Work and Pensions',
+          location: 'UK-wide',
+          description: 'A government scheme that provides practical support to help people with disabilities start working or stay in work.',
+          link: 'https://www.gov.uk/access-to-work',
+          created_at: new Date().toISOString(),
+          likes: 5
+        },
+        {
+          id: '2',
+          title: 'Disabled Students Allowance',
+          organization: 'Student Loans Company',
+          location: 'England',
+          description: 'Financial support for students with disabilities to cover study-related costs.',
+          link: 'https://www.gov.uk/disabled-students-allowances-dsas',
+          created_at: new Date(Date.now() - 3600000).toISOString(),
+          likes: 3
+        },
+        {
+          id: '3',
+          title: 'Personal Independence Payment',
+          organization: 'Department for Work and Pensions',
+          location: 'UK-wide',
+          description: 'Financial help for people with long-term health conditions or disabilities.',
+          link: 'https://www.gov.uk/pip',
+          created_at: new Date(Date.now() - 7200000).toISOString(),
+          likes: 8
+        }
+      ];
+    }
+
+    // Load schemes
+    function loadSchemes() {
+      try {
+        debugLog('Loading schemes...');
+        const schemes = getFallbackSchemes();
+        
+        const schemesContainer = document.getElementById('schemes-container');
+        schemesContainer.innerHTML = '';
+        
+        schemes.forEach(scheme => {
+          const schemeElement = createSchemeElement(scheme);
+          schemesContainer.appendChild(schemeElement);
+        });
+        
+        // Store schemes for voice navigation
+        schemesVoice.schemes = Array.from(document.querySelectorAll('.scheme'));
+        debugLog(`Loaded ${schemesVoice.schemes.length} schemes`);
+        
+        addEventListenersToSchemes();
+        
+      } catch (error) {
+        debugLog('Error loading schemes: ' + error);
+      }
+    }
+
+    // Create scheme element
+    function createSchemeElement(scheme) {
+      const schemeDiv = document.createElement('div');
+      schemeDiv.className = 'scheme';
+      schemeDiv.dataset.schemeId = scheme.id;
+      
+      const schemeTime = new Date(scheme.created_at).toLocaleString();
+      const isLiked = likedSchemes[scheme.id] || false;
+      const likeClass = isLiked ? 'liked' : '';
+      const likeCount = isLiked ? (scheme.likes || 0) + 1 : (scheme.likes || 0);
+      
+      const schemeComments = allSchemeComments[scheme.id] || [];
+      const commentsCount = schemeComments.length;
+      
+      schemeDiv.innerHTML = `
+        <div class="scheme-header">
+          <div>
+            <h3>${scheme.title}</h3>
+            <p><strong>${scheme.organization}</strong> - ${scheme.location}</p>
+          </div>
+          <div class="post-time">${schemeTime}</div>
+        </div>
+        <div class="scheme-description">${scheme.description}</div>
+        ${scheme.link ? `<p><a href="${scheme.link}" target="_blank" class="scheme-link">Application Link</a></p>` : ''}
+        <div class="scheme-actions">
+          <button class="action-btn like-btn ${likeClass}" data-scheme-id="${scheme.id}">
+            👍 ${likeCount}
+          </button>
+          <button class="action-btn apply-btn" data-scheme-id="${scheme.id}">
+            📝 Apply
+          </button>
+          <button class="action-btn comment-toggle-btn" data-scheme-id="${scheme.id}">
+            💬 Comment
+          </button>
+        </div>
+        ${commentsCount > 0 ? `
+          <button class="show-comments-btn" data-scheme-id="${scheme.id}">
+            View ${commentsCount} comment${commentsCount !== 1 ? 's' : ''}
+          </button>
+        ` : ''}
+        <div class="comments-section" id="comments-${scheme.id}" style="display: none;">
+          <div class="comments" id="comments-list-${scheme.id}">
+            ${schemeComments.map(comment => `
+              <div class="comment">
+                <div class="comment-header">
+                  <div>
+                    <div class="comment-user">${comment.user_name}</div>
+                    <div class="comment-time">${new Date(comment.created_at).toLocaleString()}</div>
+                  </div>
+                </div>
+                <div class="comment-content">${comment.content}</div>
+              </div>
+            `).join('')}
+          </div>
+          <div class="comment-input">
+            <input type="text" placeholder="Write a comment..." class="comment-text-input" data-scheme-id="${scheme.id}">
+            <button class="submit-comment-btn" data-scheme-id="${scheme.id}">Post</button>
+          </div>
+        </div>
+      `;
+      
+      return schemeDiv;
+    }
+
+    // Add event listeners to schemes
+    function addEventListenersToSchemes() {
+      // Like button listeners
+      document.querySelectorAll('.like-btn').forEach(btn => {
+        btn.addEventListener('click', handleLike);
+      });
+      
+      // Apply button listeners
+      document.querySelectorAll('.apply-btn').forEach(btn => {
+        btn.addEventListener('click', handleApply);
+      });
+      
+      // Comment toggle button listeners
+      document.querySelectorAll('.comment-toggle-btn').forEach(btn => {
+        btn.addEventListener('click', toggleCommentSection);
+      });
+      
+      // Show comments button listeners
+      document.querySelectorAll('.show-comments-btn').forEach(btn => {
+        btn.addEventListener('click', toggleCommentSection);
+      });
+      
+      // Submit comment button listeners
+      document.querySelectorAll('.submit-comment-btn').forEach(btn => {
+        btn.addEventListener('click', handleCommentSubmit);
+      });
+      
+      // Enter key listeners for comment inputs
+      document.querySelectorAll('.comment-text-input').forEach(input => {
+        input.addEventListener('keypress', function(event) {
+          if (event.key === 'Enter') {
+            handleCommentSubmit.call(this, event);
+          }
+        });
+      });
+    }
+
+    // Handle like functionality
+    function handleLike(event) {
+      const likeBtn = event.currentTarget;
+      const schemeId = likeBtn.dataset.schemeId;
+      const isCurrentlyLiked = likeBtn.classList.contains('liked');
+      
+      updateLikeUI(likeBtn, schemeId, isCurrentlyLiked);
+    }
+
+    // Update like UI
+    function updateLikeUI(likeBtn, schemeId, isCurrentlyLiked) {
+      const currentText = likeBtn.textContent.trim();
+      const currentLikes = parseInt(currentText.split(' ')[1]) || 0;
+      const newLikes = isCurrentlyLiked ? currentLikes - 1 : currentLikes + 1;
+      
+      likeBtn.innerHTML = `👍 ${newLikes}`;
+      likeBtn.classList.toggle('liked');
+      
+      if (isCurrentlyLiked) {
+        delete likedSchemes[schemeId];
+      } else {
+        likedSchemes[schemeId] = true;
+      }
+      localStorage.setItem('likedSchemes', JSON.stringify(likedSchemes));
+    }
+
+    // Handle apply functionality
+    function handleApply(event) {
+      const schemeId = event.currentTarget.dataset.schemeId;
+      const schemeElement = document.querySelector(`.scheme[data-scheme-id="${schemeId}"]`);
+      const schemeTitle = schemeElement.querySelector('h3').textContent;
+      const schemeOrganization = schemeElement.querySelector('strong').textContent;
+      
+      document.getElementById('apply-modal').style.display = 'block';
+      document.getElementById('apply-email').textContent = JSON.parse(localStorage.getItem('currentUser')).email || 'user@example.com';
+      
+      if (schemesVoice.active) {
+        schemesVoice.isApplying = true;
+        schemesVoice.currentSchemeId = schemeId;
+        schemesSpeak(`Applying for ${schemeTitle} by ${schemeOrganization}. Please provide your phone number and any additional information. Say 'submit application' when ready, or 'cancel application' to cancel.`);
+      }
+    }
+
+    // Toggle comment section
+    function toggleCommentSection(event) {
+      const schemeId = event.currentTarget.dataset.schemeId;
+      const commentsSection = document.getElementById(`comments-${schemeId}`);
+      
+      if (commentsSection) {
+        const isVisible = commentsSection.style.display === 'block';
+        commentsSection.style.display = isVisible ? 'none' : 'block';
+        
+        if (event.currentTarget.classList.contains('show-comments-btn')) {
+          const commentsCount = allSchemeComments[schemeId]?.length || 0;
+          event.currentTarget.textContent = isVisible ? 
+            `View ${commentsCount} comment${commentsCount !== 1 ? 's' : ''}` : 
+            'Hide comments';
+        }
+        
+        if (!isVisible) {
+          const commentInput = commentsSection.querySelector('.comment-text-input');
+          if (commentInput) {
+            commentInput.focus();
+          }
+        }
+      }
+    }
+
+    // Handle comment submission
+    function handleCommentSubmit(event) {
+      let schemeId, commentInput;
+      
+      if (event.type === 'click') {
+        schemeId = event.currentTarget.dataset.schemeId;
+        commentInput = document.querySelector(`.comment-text-input[data-scheme-id="${schemeId}"]`);
+      } else {
+        schemeId = event.target.dataset.schemeId;
+        commentInput = event.target;
+      }
+      
+      submitComment(schemeId, commentInput);
+    }
+
+    // Submit comment
+    function submitComment(schemeId, commentInput) {
+      const content = commentInput.value.trim();
+      
+      if (!content) {
+        alert('Please write a comment before posting.');
+        return;
+      }
+
+      const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{"name": "You"}');
+      const newComment = {
+        id: 'comment-' + Date.now(),
+        user_name: currentUser.name || 'You',
+        content: content,
+        created_at: new Date().toISOString()
+      };
+      
+      addCommentToUI(schemeId, newComment);
+      commentInput.value = '';
+    }
+
+    // Add comment to UI
+    function addCommentToUI(schemeId, comment) {
+      if (!allSchemeComments[schemeId]) {
+        allSchemeComments[schemeId] = [];
+      }
+      
+      allSchemeComments[schemeId].push(comment);
+      localStorage.setItem('schemeComments', JSON.stringify(allSchemeComments));
+      
+      const commentsList = document.getElementById(`comments-list-${schemeId}`);
+      if (commentsList) {
+        const commentElement = document.createElement('div');
+        commentElement.className = 'comment';
+        commentElement.innerHTML = `
+          <div class="comment-header">
+            <div>
+              <div class="comment-user">${comment.user_name}</div>
+              <div class="comment-time">${new Date(comment.created_at).toLocaleString()}</div>
+            </div>
+          </div>
+          <div class="comment-content">${comment.content}</div>
+        `;
+        
+        commentsList.appendChild(commentElement);
+      }
+      
+      updateCommentsButton(schemeId);
+      
+      const commentsSection = document.getElementById(`comments-${schemeId}`);
+      if (commentsSection) {
+        commentsSection.style.display = 'block';
+      }
+    }
+
+    // Update comments button
+    function updateCommentsButton(schemeId) {
+      const commentsCount = allSchemeComments[schemeId]?.length || 0;
+      let showCommentsBtn = document.querySelector(`.show-comments-btn[data-scheme-id="${schemeId}"]`);
+      
+      if (showCommentsBtn) {
+        showCommentsBtn.textContent = `View ${commentsCount} comment${commentsCount !== 1 ? 's' : ''}`;
+      } else if (commentsCount > 0) {
+        const schemeElement = document.querySelector(`.scheme[data-scheme-id="${schemeId}"]`);
+        showCommentsBtn = document.createElement('button');
+        showCommentsBtn.className = 'show-comments-btn';
+        showCommentsBtn.dataset.schemeId = schemeId;
+        showCommentsBtn.textContent = `View ${commentsCount} comment${commentsCount !== 1 ? 's' : ''}`;
+        showCommentsBtn.addEventListener('click', toggleCommentSection);
+        
+        const schemeActions = schemeElement.querySelector('.scheme-actions');
+        schemeActions.parentNode.insertBefore(showCommentsBtn, schemeActions.nextSibling);
+      }
+    }
+
+    // Setup scheme creation handlers
+    function setupSchemeHandlers() {
+      const postSchemeBtn = document.getElementById('post-scheme-btn');
+
+      // Create scheme
+      postSchemeBtn.addEventListener('click', function() {
+        const title = document.getElementById('scheme-title').value.trim();
+        const description = document.getElementById('scheme-description').value.trim();
+        const organization = document.getElementById('scheme-organization').value.trim();
+        const location = document.getElementById('scheme-location').value.trim();
+        const link = document.getElementById('scheme-link').value.trim();
+        
+        if (!title || !description || !organization || !location) {
+          alert('Please fill in all required scheme fields.');
+          return;
+        }
+
+        createLocalScheme(title, description, organization, location, link);
+      });
+
+      // Setup apply modal handlers
+      document.getElementById('close-apply').addEventListener('click', function() {
+        document.getElementById('apply-modal').style.display = 'none';
+        schemesVoice.isApplying = false;
+      });
+
+      document.getElementById('submit-apply').addEventListener('click', function() {
+        const phone = document.getElementById('apply-phone').value.trim();
+        
+        if (!phone) {
+          alert('Please provide your phone number.');
+          return;
+        }
+        
+        document.getElementById('apply-success').style.display = 'block';
+        
+        setTimeout(() => {
+          document.getElementById('apply-modal').style.display = 'none';
+          document.getElementById('apply-success').style.display = 'none';
+          document.getElementById('apply-phone').value = '';
+          document.getElementById('apply-info').value = '';
+          schemesVoice.isApplying = false;
+          
+          if (schemesVoice.active) {
+            schemesSpeak("Application submitted successfully!");
+          }
+        }, 2000);
+      });
+    }
+
+    // Create local scheme
+    function createLocalScheme(title, description, organization, location, link) {
+      const localScheme = {
+        id: 'local-' + Date.now(),
+        title: title,
+        organization: organization,
+        location: location,
+        description: description,
+        link: link,
+        created_at: new Date().toISOString(),
+        likes: 0
+      };
+      addSchemeToDisplay(localScheme);
+      
+      document.getElementById('scheme-title').value = '';
+      document.getElementById('scheme-description').value = '';
+      document.getElementById('scheme-organization').value = '';
+      document.getElementById('scheme-location').value = '';
+      document.getElementById('scheme-link').value = '';
+      
+      if (schemesVoice.active) {
+        setTimeout(() => {
+          const newScheme = document.querySelector(`.scheme[data-scheme-id="${localScheme.id}"]`);
+          if (newScheme) {
+            const allSchemes = Array.from(document.querySelectorAll('.scheme'));
+            const newIndex = allSchemes.findIndex(scheme => scheme.dataset.schemeId === localScheme.id);
+            if (newIndex !== -1) {
+              navigateToScheme(newIndex);
+              schemesSpeak("Your scheme has been posted! Say 'apply scheme' to apply, 'comment' to add a comment, or 'next scheme' to continue browsing.");
+            }
+          }
+        }, 1000);
+      }
+    }
+
+    // Add scheme to display
+    function addSchemeToDisplay(scheme) {
+      const schemesContainer = document.getElementById('schemes-container');
+      const schemeElement = createSchemeElement(scheme);
+      schemesContainer.insertBefore(schemeElement, schemesContainer.firstChild);
+      
+      schemesVoice.schemes = Array.from(document.querySelectorAll('.scheme'));
+      addEventListenersToSchemes();
+    }
+
+    // VOICE NAVIGATION FUNCTIONS
+
+    function startSchemesVoiceNavigation() {
+      debugLog('Starting Schemes voice navigation...');
+      
+      schemesVoice.active = true;
+      
+      // Update UI
+      document.getElementById('voice-navigation-indicator').style.display = 'flex';
+      document.getElementById('voice-navigation-inactive').style.display = 'none';
+      document.getElementById('schemes-voice-indicator').style.display = 'block';
+      document.getElementById('voice-toggle-btn').textContent = '🔇 Turn Off Schemes Voice';
+      document.getElementById('voice-toggle-btn').classList.remove('off');
+      
+      localStorage.setItem('schemesVoiceEnabled', 'true');
+      
+      setTimeout(() => {
+        startSchemesVoiceRecognition();
+        
+        if (schemesVoice.schemes.length > 0) {
+          navigateToScheme(0);
+          schemesSpeak("Welcome to the AccessAbility government schemes page! I will guide you through the available schemes. Say 'next scheme' to continue, 'apply scheme' to apply, or 'create scheme' to post a scheme with speech. Say 'help' for all commands.");
+        } else {
+          schemesSpeak("Welcome to the AccessAbility government schemes page! Loading schemes...");
+        }
+      }, 1000);
+    }
+
+    function stopSchemesVoiceNavigation() {
+      debugLog('Stopping Schemes voice navigation...');
+      schemesVoice.active = false;
+      
+      stopSchemesVoiceRecognition();
+      
+      document.getElementById('voice-navigation-indicator').style.display = 'none';
+      document.getElementById('voice-navigation-inactive').style.display = 'flex';
+      document.getElementById('schemes-voice-indicator').style.display = 'none';
+      document.getElementById('voice-toggle-btn').textContent = '🎤 Turn On Schemes Voice';
+      document.getElementById('voice-toggle-btn').classList.add('off');
+      
+      localStorage.setItem('schemesVoiceEnabled', 'false');
+      
+      schemesSpeak("Schemes voice navigation stopped.");
+      
+      schemesVoice.schemes.forEach(scheme => scheme.classList.remove('active'));
+      
+      schemesVoice.isCreatingScheme = false;
+      schemesVoice.isApplying = false;
+      schemesVoice.currentAction = null;
+      schemesVoice.schemeTitle = '';
+      schemesVoice.schemeDescription = '';
+      schemesVoice.schemeOrganization = '';
+      schemesVoice.schemeLocation = '';
+      schemesVoice.schemeLink = '';
+      schemesVoice.commentContent = '';
+      schemesVoice.currentSchemeId = null;
+      // NEW: Reset link navigation
+      schemesVoice.isReadingLinks = false;
+      schemesVoice.currentLinkIndex = 0;
+      schemesVoice.availableLinks = [];
+    }
+
+    function toggleSchemesVoiceNavigation() {
+      if (schemesVoice.active) {
+        stopSchemesVoiceNavigation();
+      } else {
+        startSchemesVoiceNavigation();
+      }
+    }
+
+    // Voice Recognition
+    function startSchemesVoiceRecognition() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        debugLog('Speech recognition not supported');
+        schemesSpeak("Speech recognition is not supported in your browser.");
+        return;
+      }
+
+      stopSchemesVoiceRecognition();
+
+      schemesVoice.recognition = new SpeechRecognition();
+      schemesVoice.recognition.continuous = true;
+      schemesVoice.recognition.interimResults = false;
+      schemesVoice.recognition.lang = 'en-US';
+
+      schemesVoice.recognition.onstart = function() {
+        debugLog('Schemes voice recognition started');
+        schemesVoice.isListening = true;
+      };
+
+      schemesVoice.recognition.onresult = function(event) {
+        const transcript = event.results[event.results.length - 1][0].transcript.toLowerCase().trim();
+        debugLog('Voice heard: ' + transcript);
+        
+        if (schemesVoice.active && !schemesVoice.isSpeaking) {
+          processSchemesVoiceCommand(transcript);
+        }
+      };
+
+      schemesVoice.recognition.onerror = function(event) {
+        debugLog('Voice recognition error: ' + event.error);
+        
+        if (event.error === 'not-allowed') {
+          schemesSpeak("Microphone permission denied. Please allow microphone access for voice commands.");
+          return;
+        }
+        
+        setTimeout(() => {
+          if (schemesVoice.active && !schemesVoice.isSpeaking) {
+            debugLog('Restarting voice recognition after error');
+            startSchemesVoiceRecognition();
+          }
+        }, 3000);
+      };
+
+      schemesVoice.recognition.onend = function() {
+        debugLog('Voice recognition ended');
+        schemesVoice.isListening = false;
+        
+        setTimeout(() => {
+          if (schemesVoice.active && !schemesVoice.isSpeaking && !schemesVoice.recognition) {
+            debugLog('Restarting voice recognition');
+            startSchemesVoiceRecognition();
+          }
+        }, 1000);
+      };
+
+      try {
+        schemesVoice.recognition.start();
+        debugLog('Voice recognition start attempted');
+      } catch (error) {
+        debugLog('Error starting voice recognition: ' + error);
+        
+        setTimeout(() => {
+          if (schemesVoice.active) {
+            startSchemesVoiceRecognition();
+          }
+        }, 2000);
+      }
+    }
+
+    function stopSchemesVoiceRecognition() {
+      if (schemesVoice.recognition) {
+        try {
+          schemesVoice.recognition.onend = null;
+          schemesVoice.recognition.stop();
+          debugLog('Voice recognition stopped');
+        } catch (error) {
+          debugLog('Error stopping voice recognition: ' + error);
+        }
+        schemesVoice.recognition = null;
+      }
+      schemesVoice.isListening = false;
+    }
+
+    // NEW: Enhanced link navigation function
+    function startLinkNavigation() {
+      const currentScheme = schemesVoice.schemes[schemesVoice.currentSchemeIndex];
+      if (!currentScheme) return;
+      
+      const linkElement = currentScheme.querySelector('.scheme-link');
+      if (!linkElement) {
+        schemesSpeak("This scheme does not have an application link.");
+        return;
+      }
+      
+      schemesVoice.isReadingLinks = true;
+      schemesVoice.currentLinkIndex = 0;
+      schemesVoice.availableLinks = [linkElement];
+      
+      schemesSpeak(`Found application link for ${currentScheme.querySelector('h3').textContent}. Say 'open link' to open the application page, or 'cancel' to return to scheme navigation.`);
+    }
+
+    // Process voice commands
+    function processSchemesVoiceCommand(command) {
+      if (!schemesVoice.active) return false;
+      
+      const currentScheme = schemesVoice.schemes[schemesVoice.currentSchemeIndex];
+      const schemeId = currentScheme?.dataset.schemeId;
+
+      debugLog('Processing command: ' + command);
+      
+      // Handle link navigation mode
+      if (schemesVoice.isReadingLinks) {
+        switch(command) {
+          case 'open link':
+          case 'yes':
+          case 'open':
+          case 'go':
+            if (schemesVoice.availableLinks.length > 0) {
+              const link = schemesVoice.availableLinks[schemesVoice.currentLinkIndex];
+              link.click();
+              schemesSpeak("Opening application link in new tab.");
+            }
+            schemesVoice.isReadingLinks = false;
+            return true;
+            
+          case 'cancel':
+          case 'no':
+          case 'back':
+          case 'return':
+            schemesSpeak("Returning to scheme navigation.");
+            schemesVoice.isReadingLinks = false;
+            return true;
+            
+          default:
+            schemesSpeak("Please say 'open link' to open the application, or 'cancel' to return.");
+            return true;
+        }
+      }
+      
+      // Handle scheme creation flow
+      if (schemesVoice.isCreatingScheme) {
+        return handleSchemeCreationFlow(command);
+      }
+      
+      // Handle applying flow
+      if (schemesVoice.isApplying) {
+        return handleApplyingFlow(command);
+      }
+      
+      // Regular navigation commands
+      switch(command) {
+        case 'next scheme':
+        case 'next':
+          navigateToScheme(schemesVoice.currentSchemeIndex + 1);
+          return true;
+          
+        case 'previous scheme':
+        case 'previous':
+        case 'back':
+          navigateToScheme(schemesVoice.currentSchemeIndex - 1);
+          return true;
+          
+        case 'apply scheme':
+        case 'apply':
+          if (currentScheme) {
+            const applyBtn = currentScheme.querySelector('.apply-btn');
+            if (applyBtn) {
+              applyBtn.click();
+            }
+          }
+          return true;
+          
+        case 'create scheme':
+        case 'new scheme':
+        case 'post scheme':
+          startSchemeCreationWithSpeech();
+          return true;
+          
+        case 'help':
+        case 'commands':
+          toggleHelp();
+          schemesSpeak("Showing available voice commands");
+          return true;
+          
+        case 'stop schemes':
+        case 'stop navigation':
+        case 'exit schemes':
+        case 'turn off voice':
+          stopSchemesVoiceNavigation();
+          return true;
+          
+        case 'turn on voice':
+          startSchemesVoiceNavigation();
+          return true;
+          
+        case 'read scheme':
+        case 'read again':
+          if (currentScheme) {
+            readCurrentScheme();
+          }
+          return true;
+          
+        case 'view schemes':
+        case 'read schemes':
+          readAllSchemesOverview();
+          return true;
+          
+        case 'read comments':
+          if (currentScheme) {
+            const commentsSection = document.getElementById(`comments-${schemeId}`);
+            if (commentsSection) {
+              const comments = commentsSection.querySelectorAll('.comment');
+              if (comments.length > 0) {
+                let commentsText = `There are ${comments.length} comments on this scheme. `;
+                comments.forEach(comment => {
+                  const user = comment.querySelector('.comment-user').textContent;
+                  const content = comment.querySelector('.comment-content').textContent;
+                  commentsText += `${user} said: ${content}. `;
+                });
+                schemesSpeak(commentsText);
+              } else {
+                schemesSpeak("There are no comments on this scheme yet.");
+              }
+            }
+          }
+          return true;
+
+        // NEW: Enhanced open link command
+        case 'open link':
+        case 'view link':
+        case 'application link':
+          startLinkNavigation();
+          return true;
+
+        // NEW: Go Home command
+        case 'go home':
+        case 'home':
+        case 'main page':
+        case 'home page':
+          schemesSpeak("Going to home page.");
+          stopSchemesVoiceNavigation();
+          setTimeout(() => {
+            window.location.href = "../index.html";
+          }, 1000);
+          return true;
+          
+        default:
+          debugLog('Unknown command: ' + command);
+          return false;
+      }
+    }
+
+    function handleSchemeCreationFlow(command) {
+      switch(command) {
+        case 'post scheme':
+        case 'publish scheme':
+        case 'submit scheme':
+        case 'post':
+        case 'done':
+          if (schemesVoice.schemeTitle && schemesVoice.schemeDescription && schemesVoice.schemeOrganization && schemesVoice.schemeLocation) {
+            document.getElementById('scheme-title').value = schemesVoice.schemeTitle;
+            document.getElementById('scheme-description').value = schemesVoice.schemeDescription;
+            document.getElementById('scheme-organization').value = schemesVoice.schemeOrganization;
+            document.getElementById('scheme-location').value = schemesVoice.schemeLocation;
+            document.getElementById('scheme-link').value = schemesVoice.schemeLink;
+            document.getElementById('post-scheme-btn').click();
+            schemesSpeak("Your scheme has been posted successfully!");
+            schemesVoice.isCreatingScheme = false;
+            schemesVoice.currentAction = null;
+          } else {
+            schemesSpeak("Please complete all scheme fields first.");
+          }
+          return true;
+          
+        case 'cancel scheme':
+        case 'cancel':
+        case 'stop scheme':
+          schemesSpeak("Scheme creation cancelled.");
+          schemesVoice.isCreatingScheme = false;
+          schemesVoice.currentAction = null;
+          return true;
+          
+        default:
+          // Handle scheme field input
+          if (!schemesVoice.schemeTitle) {
+            schemesVoice.schemeTitle = command;
+            document.getElementById('scheme-title').value = command;
+            schemesSpeak(`Scheme title set to: "${command}". Now please speak the scheme description.`);
+          } else if (!schemesVoice.schemeDescription) {
+            schemesVoice.schemeDescription = command;
+            document.getElementById('scheme-description').value = command;
+            schemesSpeak(`Scheme description set. Now please speak the organization name.`);
+          } else if (!schemesVoice.schemeOrganization) {
+            schemesVoice.schemeOrganization = command;
+            document.getElementById('scheme-organization').value = command;
+            schemesSpeak(`Organization set to: "${command}". Now please speak the scheme location.`);
+          } else if (!schemesVoice.schemeLocation) {
+            schemesVoice.schemeLocation = command;
+            document.getElementById('scheme-location').value = command;
+            schemesSpeak(`Location set to: "${command}". Now please speak the application link if you have one, or say 'skip link' to finish.`);
+          } else if (!schemesVoice.schemeLink) {
+            if (command === 'skip link' || command === 'no link') {
+              schemesVoice.schemeLink = '';
+              schemesSpeak("No link added. All scheme details are complete. Say 'post scheme' to publish or 'cancel scheme' to cancel.");
+            } else {
+              schemesVoice.schemeLink = command;
+              document.getElementById('scheme-link').value = command;
+              schemesSpeak(`Link set to: "${command}". All scheme details are complete. Say 'post scheme' to publish or 'cancel scheme' to cancel.`);
+            }
+          }
+          return true;
+      }
+    }
+
+    function handleApplyingFlow(command) {
+      switch(command) {
+        case 'submit application':
+        case 'submit':
+        case 'apply':
+        case 'done':
+          document.getElementById('submit-apply').click();
+          return true;
+          
+        case 'cancel application':
+        case 'cancel':
+        case 'stop':
+          document.getElementById('close-apply').click();
+          schemesSpeak("Application cancelled.");
+          return true;
+          
+        default:
+          // Assume this is the phone number or additional info
+          if (command) {
+            const phoneInput = document.getElementById('apply-phone');
+            if (!phoneInput.value) {
+              phoneInput.value = command;
+              schemesSpeak(`Phone number set to: "${command}". Please provide any additional information or say 'submit application' to continue.`);
+            } else {
+              document.getElementById('apply-info').value = command;
+              schemesSpeak(`Additional information added. Say 'submit application' to submit your application.`);
+            }
+          }
+          return true;
+      }
+    }
+
+    function startSchemeCreationWithSpeech() {
+      schemesVoice.isCreatingScheme = true;
+      schemesVoice.schemeTitle = '';
+      schemesVoice.schemeDescription = '';
+      schemesVoice.schemeOrganization = '';
+      schemesVoice.schemeLocation = '';
+      schemesVoice.schemeLink = '';
+      
+      schemesSpeak("Starting scheme creation. Please speak the scheme title first.");
+    }
+
+    function navigateToScheme(index) {
+      schemesVoice.schemes.forEach(scheme => scheme.classList.remove('active'));
+      
+      if (index < 0) index = 0;
+      if (index >= schemesVoice.schemes.length) index = schemesVoice.schemes.length - 1;
+      
+      schemesVoice.currentSchemeIndex = index;
+      const currentScheme = schemesVoice.schemes[index];
+      
+      if (currentScheme) {
+        currentScheme.classList.add('active');
+        currentScheme.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        readCurrentScheme();
+      }
+    }
+
+    function readCurrentScheme() {
+      const currentScheme = schemesVoice.schemes[schemesVoice.currentSchemeIndex];
+      if (currentScheme) {
+        const title = currentScheme.querySelector('h3').textContent;
+        const organization = currentScheme.querySelector('strong').textContent;
+        const location = currentScheme.querySelector('p').textContent.split(' - ')[1];
+        const description = currentScheme.querySelector('.scheme-description').textContent;
+        const hasLink = currentScheme.querySelector('.scheme-link') !== null;
+        
+        schemesSpeak(`Scheme ${schemesVoice.currentSchemeIndex + 1} of ${schemesVoice.schemes.length}. ${title} by ${organization} in ${location}. ${description}. ${hasLink ? "This scheme has an application link. Say 'open link' to view it." : ""} Say 'apply scheme' to apply, or 'next scheme' to continue.`);
+      }
+    }
+
+    function readAllSchemesOverview() {
+      if (schemesVoice.schemes.length === 0) {
+        schemesSpeak("There are no schemes available yet.");
+        return;
+      }
+      
+      let overview = `There are ${schemesVoice.schemes.length} schemes available. `;
+      
+      schemesVoice.schemes.forEach((scheme, index) => {
+        const title = scheme.querySelector('h3').textContent;
+        const organization = scheme.querySelector('strong').textContent;
+        
+        overview += `Scheme ${index + 1}: ${title} by ${organization}. `;
+      });
+      
+      overview += "Say 'next scheme' to start browsing, or 'create scheme' to add a new scheme.";
+      schemesSpeak(overview);
+    }
+
+    // Speech function
+    function schemesSpeak(text) {
+      if (!('speechSynthesis' in window)) return;
+      
+      debugLog('Speaking: ' + text);
+      
+      if (window.speechSynthesis.speaking) {
+        window.speechSynthesis.cancel();
+      }
+      
+      stopSchemesVoiceRecognition();
+      
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.rate = 0.9;
+      utterance.pitch = 1;
+      utterance.volume = 0.8;
+      
+      schemesVoice.isSpeaking = true;
+      
+      utterance.onstart = function() {
+        debugLog('Speech started');
+      };
+      
+      utterance.onend = function() {
+        debugLog('Speech ended');
+        schemesVoice.isSpeaking = false;
+        
+        setTimeout(() => {
+          if (schemesVoice.active && !schemesVoice.isSpeaking) {
+            startSchemesVoiceRecognition();
+          }
+        }, 500);
+      };
+      
+      utterance.onerror = function(event) {
+        debugLog('Speech error: ' + event.error);
+        schemesVoice.isSpeaking = false;
+        
+        setTimeout(() => {
+          if (schemesVoice.active && !schemesVoice.isSpeaking) {
+            startSchemesVoiceRecognition();
+          }
+        }, 500);
+      };
+      
+      setTimeout(() => {
+        window.speechSynthesis.speak(utterance);
+      }, 100);
+    }
+
+    function toggleHelp() {
+      const help = document.getElementById('voice-command-help');
+      help.style.display = help.style.display === 'block' ? 'none' : 'block';
+    }
+
+    // ACCESSIBILITY FEATURES
+
+    // High Contrast Mode
+    function toggleHighContrast() {
+      document.body.classList.toggle('high-contrast');
+      const isEnabled = document.body.classList.contains('high-contrast');
+      localStorage.setItem('highContrast', isEnabled);
+      schemesSpeak(isEnabled ? "High contrast mode enabled" : "High contrast mode disabled");
+    }
+
+    // Dyslexic Font Mode
+    function toggleDyslexicFont() {
+      document.body.classList.toggle('dyslexic-font');
+      const isEnabled = document.body.classList.contains('dyslexic-font');
+      localStorage.setItem('dyslexicFont', isEnabled);
+      schemesSpeak(isEnabled ? "Dyslexic font enabled" : "Dyslexic font disabled");
+    }
+
+    // Zoom functionality
+    let currentZoom = 100;
+    function zoomIn() {
+      currentZoom += 10;
+      document.body.style.zoom = currentZoom + '%';
+      schemesSpeak(`Zoom level ${currentZoom} percent`);
+    }
+
+    function zoomOut() {
+      currentZoom = Math.max(50, currentZoom - 10);
+      document.body.style.zoom = currentZoom + '%';
+      schemesSpeak(`Zoom level ${currentZoom} percent`);
+    }
+
+    function resetZoom() {
+      currentZoom = 100;
+      document.body.style.zoom = '100%';
+      schemesSpeak("Zoom reset to normal");
+    }
+
+    // Read aloud functionality
+    function readAloud() {
+      const content = document.getElementById('main-content');
+      if (content) {
+        const text = content.innerText || content.textContent;
+        schemesSpeak(text.substring(0, 1000) + "..."); // Limit to first 1000 chars
+      } else {
+        schemesSpeak("No content available to read");
+      }
+    }
+
+    function pauseReading() {
+      window.speechSynthesis.pause();
+      schemesSpeak("Reading paused");
+    }
+
+    function resumeReading() {
+      window.speechSynthesis.resume();
+      schemesSpeak("Reading resumed");
+    }
+
+    // Setup accessibility event listeners
+    function setupAccessibilityListeners() {
+      // High contrast toggle
+      document.getElementById('high-contrast-toggle').addEventListener('click', toggleHighContrast);
+      
+      // Dyslexic font toggle
+      document.getElementById('font-toggle').addEventListener('click', toggleDyslexicFont);
+      
+      // Zoom controls
+      document.getElementById('zoom-in').addEventListener('click', zoomIn);
+      document.getElementById('zoom-out').addEventListener('click', zoomOut);
+      document.getElementById('reset-zoom').addEventListener('click', resetZoom);
+      
+      // Read aloud controls
+      document.getElementById('read-aloud-toggle').addEventListener('click', readAloud);
+      document.getElementById('pause-read').addEventListener('click', pauseReading);
+      document.getElementById('resume-read').addEventListener('click', resumeReading);
+      
+      // Voice commands toggle
+      document.getElementById('voice-command-toggle').addEventListener('click', function() {
+        if (schemesVoice.active) {
+          stopSchemesVoiceNavigation();
+        } else {
+          startSchemesVoiceNavigation();
+        }
+      });
+    }
+
+    // Restore user preferences
+    function restorePreferences() {
+      if (localStorage.getItem('highContrast') === 'true') {
+        document.body.classList.add('high-contrast');
+      }
+      if (localStorage.getItem('dyslexicFont') === 'true') {
+        document.body.classList.add('dyslexic-font');
+      }
+      if (localStorage.getItem('schemesVoiceEnabled') === 'true') {
+        startSchemesVoiceNavigation();
+      }
+    }
+
+    // Initialize when page loads
+    document.addEventListener('DOMContentLoaded', function() {
+      const user = checkAuth();
+      if (user) {
+        debugLog('User authenticated: ' + user.name);
+        
+        setupSpacebarShortcut();
+        loadSchemes();
+        setupSchemeHandlers();
+        setupAccessibilityListeners();
+        restorePreferences();
+        
+        // Add help toggle button
+        const helpBtn = document.createElement('button');
+        helpBtn.textContent = 'Schemes Voice Help';
+        helpBtn.className = 'btn btn-outline';
+        helpBtn.style.position = 'fixed';
+        helpBtn.style.bottom = '20px';
+        helpBtn.style.left = '20px';
+        helpBtn.style.zIndex = '1000';
+        helpBtn.onclick = toggleHelp;
+        document.body.appendChild(helpBtn);
+        
+        debugLog('Page initialization complete');
+      }
+    });
+  </script>
+</body>
+</html>

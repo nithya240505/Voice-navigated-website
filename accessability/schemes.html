@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AccessAbility - Community Support Platform</title>
+
+    <link rel="stylesheet" href="styles/main.css" />
+    <link rel="stylesheet" href="styles/accessibility.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Open+Dyslexic&display=swap" rel="stylesheet" />
+    <style>
+    /* Page Layout Fix */
+    .page-title {
+        text-align: center;
+        font-size: 2rem;
+        font-weight: 700;
+        margin-top: 40px;
+        margin-bottom: 20px;
+    }
+
+    .section-title {
+        text-align: center;
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin-top: 40px;
+        margin-bottom: 20px;
+    }
+
+    /* Center form + list wrapper */
+    .scheme-wrapper {
+        display: flex;
+        justify-content: center;
+        margin-top: 10px;
+        width: 100%;
+    }
+
+    .scheme-card {
+        width: 70%;
+        max-width: 850px;
+        background: #ffffff;
+        border-radius: 14px;
+        padding: 25px;
+        margin: 25px auto;
+        border: 1px solid #ddd;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+    }
+
+    .scheme-header {
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: #222;
+        margin-bottom: 10px;
+    }
+
+    .scheme-description {
+        color: #555;
+        font-size: 1rem;
+        margin-bottom: 15px;
+        line-height: 1.5;
+    }
+
+    .scheme-meta {
+        color: #777;
+        font-size: 0.9rem;
+    }
+
+    /* Improve spacing inside form */
+    .scheme-card .form-label {
+        font-weight: 600;
+        margin-bottom: 6px;
+    }
+
+    .scheme-card input,
+    .scheme-card textarea {
+        margin-bottom: 15px;
+    }
+
+    .scheme-card button {
+        margin-top: 10px;
+    }
+</style>
+
+</head>
+
+<body>
+    <!-- Accessibility Controls -->
+    <div id="accessibility-controls" class="accessibility-bar">
+        <button id="read-aloud-toggle" class="accessibility-btn" aria-label="Toggle Read Aloud">
+            🔊 Read Aloud
+        </button>
+        <button id="pause-read" class="accessibility-btn" aria-label="Pause Read Aloud">⏸️ Pause</button>
+        <button id="resume-read" class="accessibility-btn" aria-label="Resume Read Aloud">▶️ Resume</button>
+        <button id="voice-command-toggle" class="accessibility-btn" aria-label="Toggle Voice Commands">
+            🎤 Voice Commands
+        </button>
+        <button id="font-toggle" class="accessibility-btn" aria-label="Toggle Dyslexic Font">
+            🔤 Dyslexic Font
+        </button>
+        <button id="high-contrast-toggle" class="accessibility-btn" aria-label="Toggle High Contrast">
+            🎨 High Contrast
+        </button>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="main-nav" role="navigation">
+        <div class="nav-container">
+            <h1 class="logo">AccessAbility</h1>
+            <ul class="nav-menu">
+                <li><a href="index.html" class="nav-link">Home</a></li>
+                <li><a href="pages/community.html" class="nav-link">Community</a></li>
+                <li><a href="pages/jobs.html" class="nav-link">Jobs</a></li>
+                <li><a href="pages/map.html" class="nav-link">Accessibility Map</a></li>
+                <li><a href="pages/schemes.html" class="nav-link">Government Schemes</a></li>
+                <li><a href="pages/learning.html" class="nav-link">Learning Resources</a></li>
+                <li><a href="pages/profile.html" class="nav-link" id="profile-nav-link" style="display: none;">👤 Profile</a></li>
+            </ul>
+            <div class="auth-buttons">
+                <button id="login-btn" class="btn btn-outline">Login</button>
+                <button id="register-btn" class="btn btn-primary">Register</button>
+                <div id="user-nav" class="user-nav" style="display: none;">
+                    <button id="profile-btn" class="profile-btn">👤 My Profile</button>
+                    <button id="logout-btn" class="btn btn-outline">Logout</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    
+</head>
+
+<body>
+
+<!-- NAVBAR (KEEPING SAME FORMAT AS YOUR MAIN PAGE) -->
+
+<!-- PAGE TITLE -->
+<div class="container mt-4">
+    <h2 class="text-center">Government Schemes</h2>
+</div>
+
+<!-- SUBMIT FORM -->
+<div class="container mt-4">
+    <div class="card p-3">
+        <h4>Add a New Scheme</h4>
+
+        <div class="mb-3">
+            <label class="form-label">Scheme Name</label>
+            <input type="text" id="scheme_name" class="form-control">
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Description</label>
+            <textarea id="scheme_description" class="form-control"></textarea>
+        </div>
+
+        <button class="btn btn-primary" onclick="submitScheme()">Submit</button>
+    </div>
+</div>
+
+<!-- LIST OF ALL SCHEMES -->
+<div class="container mt-4">
+    <h4>All Schemes</h4>
+    <div id="scheme_list"></div>
+</div>
+
+<!-- Bootstrap + JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- AJAX SCRIPT -->
+<script>
+function submitScheme() {
+    let name = document.getElementById("scheme_name").value.trim();
+    let desc = document.getElementById("scheme_description").value.trim();
+
+    if (name === "" || desc === "") {
+        alert("All fields are required!");
+        return;
+    }
+
+    let formData = new FormData();
+    formData.append("scheme_name", name);
+    formData.append("description", desc);
+
+    fetch("../submit_scheme.php", {
+        method: "POST",
+        body: formData
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            alert("Scheme added successfully!");
+            loadSchemes();
+        } else {
+            alert(data.message);
+        }
+    });
+}
+
+function loadSchemes() {
+    fetch("../view_schemes.php")
+    .then(res => res.json())
+    .then(data => {
+        let list = document.getElementById("scheme_list");
+        list.innerHTML = "";
+
+        data.forEach(row => {
+            list.innerHTML += `
+                <div class="scheme-card">
+                    <div class="scheme-header">${row.scheme_name}</div>
+                    <p>${row.description}</p>
+                    <p><strong>Posted by:</strong> ${row.email}</p>
+                    <p><small>${row.created_at}</small></p>
+                </div>
+            `;
+        });
+    });
+}
+
+window.onload = loadSchemes;
+</script>
+
+</body>
+</html>

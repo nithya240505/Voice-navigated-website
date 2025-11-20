@@ -1,0 +1,1661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Learning Resources - AccessAbility</title>
+  <link rel="stylesheet" href="../styles/main.css" />
+  <link rel="stylesheet" href="../styles/accessibility.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Open+Dyslexic&display=swap" rel="stylesheet" />
+  <style>
+    /* Voice Navigation Styles */
+    .voice-navigation-active {
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      background: #4a90e2;
+      color: white;
+      padding: 10px 15px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      z-index: 1000;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+      animation: pulse 2s infinite;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .voice-navigation-inactive {
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      background: #666;
+      color: white;
+      padding: 10px 15px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      z-index: 1000;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+    .voice-command-help {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: white;
+      border: 2px solid #4a90e2;
+      border-radius: 10px;
+      padding: 15px;
+      max-width: 300px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      z-index: 1000;
+      display: none;
+    }
+    .voice-command-help h4 {
+      margin: 0 0 10px 0;
+      color: #4a90e2;
+    }
+    .voice-command-help ul {
+      margin: 0;
+      padding-left: 20px;
+    }
+    .voice-command-help li {
+      margin: 5px 0;
+      font-size: 0.9rem;
+    }
+    .close-help {
+      position: absolute;
+      top: 5px;
+      right: 10px;
+      background: none;
+      border: none;
+      font-size: 1.2rem;
+      cursor: pointer;
+      color: #666;
+    }
+    .learning-commands {
+      background: #e8f4ff;
+      border-left: 4px solid #4a90e2;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 4px;
+    }
+    .voice-control-btn {
+      background: rgba(255,255,255,0.2);
+      border: 1px solid rgba(255,255,255,0.3);
+      color: white;
+      padding: 4px 8px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .voice-control-btn:hover {
+      background: rgba(255,255,255,0.3);
+    }
+    .voice-toggle-container {
+      position: fixed;
+      top: 70px;
+      right: 20px;
+      z-index: 1000;
+    }
+    .voice-toggle-btn {
+      background: #4a90e2;
+      color: white;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+      transition: all 0.3s ease;
+    }
+    .voice-toggle-btn:hover {
+      background: #357abd;
+      transform: translateY(-2px);
+    }
+    .voice-toggle-btn.off {
+      background: #666;
+    }
+    .voice-toggle-btn.off:hover {
+      background: #555;
+    }
+    .learning-voice-indicator {
+      position: fixed;
+      top: 120px;
+      right: 20px;
+      background: #4a90e2;
+      color: white;
+      padding: 8px 12px;
+      border-radius: 15px;
+      font-size: 0.8rem;
+      z-index: 1000;
+      display: none;
+    }
+    .spacebar-indicator {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.8);
+      color: white;
+      padding: 10px 20px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      z-index: 1000;
+      display: none;
+    }
+    .debug-console {
+      position: fixed;
+      bottom: 10px;
+      left: 10px;
+      background: #f8f9fa;
+      border: 1px solid #ddd;
+      padding: 10px;
+      border-radius: 5px;
+      max-width: 300px;
+      max-height: 200px;
+      overflow-y: auto;
+      font-size: 12px;
+      z-index: 1000;
+      display: none;
+    }
+
+    /* High Contrast Mode Styles */
+    .high-contrast {
+      background: #000 !important;
+      color: #fff !important;
+    }
+    .high-contrast .course-selection,
+    .high-contrast .add-resource-container,
+    .high-contrast .resource-card {
+      background: #000 !important;
+      color: #fff !important;
+      border: 2px solid #ffff00 !important;
+    }
+    .high-contrast .course-btn,
+    .high-contrast .level-btn,
+    .high-contrast .form-control {
+      background: #000 !important;
+      color: #fff !important;
+      border: 2px solid #ffff00 !important;
+    }
+    .high-contrast .btn {
+      background: #ffff00 !important;
+      color: #000 !important;
+      border: 2px solid #ffff00 !important;
+    }
+    .high-contrast .course-btn.active,
+    .high-contrast .level-btn.active {
+      background: #ffff00 !important;
+      color: #000 !important;
+    }
+
+    /* Dyslexic Font Mode */
+    .dyslexic-font {
+      font-family: 'Open Dyslexic', Arial, sans-serif !important;
+      letter-spacing: 1px;
+      line-height: 1.6;
+    }
+
+    /* Focus indicators */
+    .form-control:focus,
+    .course-btn:focus,
+    .level-btn:focus,
+    .btn:focus {
+      outline: 3px solid #4a90e2;
+      outline-offset: 2px;
+    }
+
+    /* Reduced motion support */
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* Learning specific styles */
+    #main-content {
+      max-width: 1400px;
+      margin: 2rem auto;
+      padding: 0 2rem;
+    }
+
+    h1 {
+      color: white;
+      font-size: 2.5rem;
+      text-align: center;
+      margin: 2rem 0;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .btn {
+      background: linear-gradient(135deg, #4ECDC4 0%, #45B7AA 100%);
+      color: white;
+      padding: 12px 24px;
+      border: none;
+      border-radius: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+
+    .btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+    }
+
+    /* Course Selection Section */
+    .course-selection {
+      background: white;
+      padding: 25px;
+      border-radius: 20px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+      margin-bottom: 2rem;
+    }
+
+    .course-selection h2 {
+      color: #333;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .course-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .course-btn {
+      background: #f8f8f8;
+      border: 2px solid #e0e0e0;
+      padding: 15px;
+      border-radius: 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-weight: 600;
+    }
+
+    .course-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    .course-btn.active {
+      background: linear-gradient(135deg, #FF6B6B 0%, #4ECDC4 100%);
+      color: white;
+      border-color: transparent;
+    }
+
+    .level-selection {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .level-btn {
+      padding: 10px 20px;
+      border: 2px solid #e0e0e0;
+      background: #f8f8f8;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s;
+    }
+
+    .level-btn.active {
+      background: linear-gradient(135deg, #FF6B6B 0%, #4ECDC4 100%);
+      color: white;
+      border-color: transparent;
+    }
+
+    /* Resources Section */
+    .resources-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+      gap: 20px;
+    }
+
+    .resource-card {
+      background: white;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+      transition: all 0.3s;
+    }
+
+    .resource-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+    }
+
+    .video-container {
+      position: relative;
+      width: 100%;
+      height: 200px;
+      background: #333;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 1.2rem;
+    }
+
+    .video-container iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    .resource-content {
+      padding: 20px;
+    }
+
+    .resource-content h3 {
+      color: #333;
+      margin-bottom: 10px;
+      font-size: 1.3rem;
+    }
+
+    .resource-meta {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 15px;
+      color: #666;
+      font-size: 0.9rem;
+    }
+
+    .resource-level {
+      background: #f0f0f0;
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-weight: 600;
+    }
+
+    .resource-link {
+      display: block;
+      text-align: center;
+      background: #FF6B6B;
+      color: white;
+      padding: 10px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 600;
+      transition: all 0.3s;
+      margin-top: 10px;
+    }
+
+    .resource-link:hover {
+      background: #e55a5a;
+    }
+
+    .no-resources {
+      text-align: center;
+      color: #999;
+      font-size: 1.2rem;
+      padding: 3rem 1rem;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+      grid-column: 1 / -1;
+    }
+
+    /* Add Resource Form */
+    .add-resource-container {
+      background: white;
+      padding: 25px;
+      border-radius: 20px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+      margin-bottom: 2rem;
+      display: none;
+    }
+
+    .add-resource-container h2 {
+      color: #333;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: #333;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 12px 15px;
+      border: 2px solid #f0f0f0;
+      border-radius: 12px;
+      font-size: 1rem;
+      transition: all 0.3s;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: #FF6B6B;
+      box-shadow: 0 0 0 3px rgba(255,107,107,0.1);
+    }
+
+    .btn-submit {
+      background: linear-gradient(135deg, #FF6B6B 0%, #e55a5a 100%);
+      color: white;
+      padding: 15px;
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-size: 1rem;
+      margin-top: 10px;
+    }
+
+    .btn-submit:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 20px rgba(255,107,107,0.3);
+    }
+
+    .btn-cancel {
+      background: #f0f0f0;
+      color: #666;
+      padding: 15px;
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-size: 1rem;
+      margin-top: 10px;
+    }
+
+    .btn-cancel:hover {
+      background: #e0e0e0;
+    }
+
+    /* Jobs.html style additions */
+    .job-form, .apply-form { margin: 2rem 0; padding: 1.5rem; background: white; border-radius: 12px; box-shadow: var(--shadow-sm); }
+    .job-input { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ddd; border-radius: 8px; }
+    .job-list { display: flex; flex-direction: column; gap: 1.5rem; }
+    .job { background: white; padding: 1.5rem; border-radius: 12px; box-shadow: var(--shadow-sm); }
+    .job-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .job-actions { display: flex; gap: 1rem; margin-top: 12px; }
+    .action-btn { background: none; border: none; font-size: 1.2rem; cursor: pointer; }
+    .comments { margin-top: 1rem; padding-left: 2rem; border-left: 2px solid #eee; }
+    .comment { margin: 8px 0; font-size: 0.9rem; }
+    .comment-input { display: flex; gap: 8px; margin-top: 12px; }
+    .comment-input input { flex: 1; padding: 8px; border: 1px solid #ddd; border-radius: 6px; }
+    .comment-input button { padding: 8px 16px; }
+    .apply-success { background: #d4edda; color: #155724; padding: 1rem; border-radius: 8px; margin: 1rem 0; display: none; }
+    .job-actions button {
+      padding: 8px 12px;
+      border-radius: 6px;
+    }
+
+    .liked {
+      color: blue;
+      font-weight: bold;
+    }
+
+    .disliked {
+      color: red;
+      font-weight: bold;
+    }
+    .comments-section {
+      margin-top: 1rem;
+      padding-left: 1rem;
+      border-left: 2px solid #ddd;
+    }
+
+    .comment {
+      margin-bottom: 6px;
+    }
+
+    .comment-input {
+      margin-top: 10px;
+      display: flex;
+      gap: 6px;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.5);
+    }
+
+    .modal-content {
+      background-color: white;
+      margin: 5% auto;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+      max-width: 600px;
+      position: relative;
+    }
+
+    .close-modal {
+      position: absolute;
+      top: 15px;
+      right: 20px;
+      font-size: 1.5rem;
+      cursor: pointer;
+      background: none;
+      border: none;
+    }
+
+    .speech-feedback {
+      position: fixed;
+      bottom: 10px;
+      right: 10px;
+      background: #4a90e2;
+      color: white;
+      padding: 10px 15px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      z-index: 1000;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Accessibility Bar -->
+  <div id="accessibility-controls" class="accessibility-bar">
+    <button id="read-aloud-toggle" class="accessibility-btn">Read Aloud</button>
+    <button id="pause-read" class="accessibility-btn">Pause</button>
+    <button id="resume-read" class="accessibility-btn">Resume</button>
+    <button id="voice-command-toggle" class="accessibility-btn">Voice Commands</button>
+    <button id="font-toggle" class="accessibility-btn">Dyslexic Font</button>
+    <button id="high-contrast-toggle" class="accessibility-btn">High Contrast</button>
+    
+  </div>
+
+  <!-- Spacebar Indicator -->
+  <div id="spacebar-indicator" class="spacebar-indicator">
+    Press Spacebar to read page content
+  </div>
+
+  <!-- Learning Voice Navigation Indicator -->
+  <div id="learning-voice-indicator" class="learning-voice-indicator">
+    🎤 Learning Voice Active
+  </div>
+
+  <!-- Voice Navigation Indicator -->
+  <div id="voice-navigation-indicator" class="voice-navigation-active" style="display: none;">
+    <span>🎤 Learning Voice Navigation Active</span>
+    <button class="voice-control-btn" onclick="stopLearningVoiceNavigation()">Turn Off</button>
+  </div>
+
+  <div id="voice-navigation-inactive" class="voice-navigation-inactive" style="display: none;">
+    <span>🔇 Voice Navigation Off</span>
+    <button class="voice-control-btn" onclick="startLearningVoiceNavigation()">Turn On</button>
+  </div>
+
+  <!-- Voice Toggle Button -->
+  <div class="voice-toggle-container">
+    <button id="voice-toggle-btn" class="voice-toggle-btn" onclick="toggleLearningVoiceNavigation()">
+      🎤 Turn On Learning Voice
+    </button>
+  </div>
+
+  <!-- Voice Command Help -->
+  <div id="voice-command-help" class="voice-command-help">
+    <button class="close-help" onclick="toggleHelp()">×</button>
+    <h4>Learning Voice Commands</h4>
+    <div class="learning-commands">
+      <strong>Course Navigation:</strong>
+      <ul>
+        <li><strong>"Select [course]"</strong> - Select a course (e.g., "Select Python")</li>
+        <li><strong>"Show [level]"</strong> - Filter by level (e.g., "Show Beginner")</li>
+        <li><strong>"Show all levels"</strong> - Show resources for all levels</li>
+        <li><strong>"Browse resources"</strong> - Start browsing available resources</li>
+        <li><strong>"Add resource"</strong> - Open add resource form</li>
+      </ul>
+    </div>
+    <div class="learning-commands">
+      <strong>Resource Browsing:</strong>
+      <ul>
+        <li><strong>"Yes" or "Open"</strong> - Open current resource</li>
+        <li><strong>"No" or "Skip"</strong> - Skip to next resource</li>
+        <li><strong>"Next"</strong> - Go to next resource</li>
+        <li><strong>"Previous"</strong> - Go to previous resource</li>
+        <li><strong>"Stop browsing"</strong> - Exit resource browser</li>
+      </ul>
+    </div>
+    <div class="learning-commands">
+      <strong>Available Courses:</strong>
+      <ul>
+        <li>Python, Java, JavaScript, HTML, CSS</li>
+        <li>Docker, React, Node.js</li>
+      </ul>
+    </div>
+    <strong>General Commands:</strong>
+    <ul>
+      <li><strong>"Go home"</strong> - Return to home page</li>
+      <li><strong>"Help"</strong> - Show this help</li>
+      <li><strong>"Stop learning"</strong> - Stop learning navigation</li>
+      <li><strong>"Turn off voice"</strong> - Turn off voice navigation</li>
+      <li><strong>"Turn on voice"</strong> - Turn on voice navigation</li>
+    </ul>
+    <div class="learning-commands">
+      <strong>Keyboard Shortcut:</strong>
+      <ul>
+        <li><strong>Press Spacebar</strong> - Read page content</li>
+        <li><strong>Press Spacebar 3 times</strong> - Toggle Voice Navigation</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Debug Console -->
+  <div id="debug-console" class="debug-console"></div>
+
+  <!-- Navigation -->
+  <nav class="main-nav">
+    <div class="nav-container">
+      <h1 class="logo">AccessAbility</h1>
+      <ul class="nav-menu">
+        <li><a href="../index.html" class="nav-link">Home</a></li>
+        <li><a href="community.html" class="nav-link">Community</a></li>
+        <li><a href="jobs.html" class="nav-link">Jobs</a></li>
+        <li><a href="map.html" class="nav-link">Accessibility Map</a></li>
+        <li><a href="schemes.html" class="nav-link">Government Schemes</a></li>
+        <li><a href="learning.html" class="nav-link">Learning Resources</a></li>
+      </ul>
+      <div class="auth-buttons">
+        <button id="logout-btn" class="btn btn-outline">Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <div id="main-content">
+    <h1>Learning Resources</h1>
+    
+    <div class="page-header">
+      <h2 style="color: white; text-shadow: 2px 2px 4px rgba(0,0,0,0.2);">Browse Learning Materials</h2>
+      <button id="add-resource-btn" class="btn">➕ Add Resource</button>
+    </div>
+
+    <!-- Add Resource Form -->
+    <div id="add-resource-container" class="add-resource-container">
+      <h2>Add Learning Resource</h2>
+      <form id="resourceForm">
+        <div class="form-group">
+          <label for="courseName">Course Name</label>
+          <input type="text" id="courseName" class="form-control" placeholder="Enter course name" required />
+        </div>
+        
+        <div class="form-group">
+          <label for="level">Level</label>
+          <select id="level" class="form-control" required>
+            <option value="">Select Level</option>
+            <option value="Beginner">Beginner</option>
+            <option value="Intermediate">Intermediate</option>
+            <option value="Advanced">Advanced</option>
+          </select>
+        </div>
+        
+        <div class="form-group">
+          <label for="sourceLink">Resource Link</label>
+          <input type="text" id="sourceLink" class="form-control" placeholder="Enter resource URL" required />
+        </div>
+        
+        <button type="submit" class="btn-submit">Add Resource</button>
+        <button type="button" id="cancel-btn" class="btn-cancel">Cancel</button>
+      </form>
+    </div>
+
+    <!-- Course Selection -->
+    <div class="course-selection">
+      <h2>Select a Course</h2>
+      <div class="course-grid">
+        <div class="course-btn" data-course="python">Python</div>
+        <div class="course-btn" data-course="java">Java</div>
+        <div class="course-btn" data-course="javascript">JavaScript</div>
+        <div class="course-btn" data-course="html">HTML</div>
+        <div class="course-btn" data-course="css">CSS</div>
+        <div class="course-btn" data-course="docker">Docker</div>
+        <div class="course-btn" data-course="react">React</div>
+        <div class="course-btn" data-course="nodejs">Node.js</div>
+      </div>
+
+      <h3 style="text-align: center; margin: 20px 0 10px; color: #333;">Filter by Level</h3>
+      <div class="level-selection">
+        <div class="level-btn" data-level="all">All Levels</div>
+        <div class="level-btn" data-level="Beginner">Beginner</div>
+        <div class="level-btn" data-level="Intermediate">Intermediate</div>
+        <div class="level-btn" data-level="Advanced">Advanced</div>
+      </div>
+    </div>
+
+    <!-- Resources Display -->
+    <div class="resources-container" id="resources-container">
+      <div class="no-resources">Select a course to view learning resources</div>
+    </div>
+  </div>
+
+  <script>
+    // Debug function
+    function debugLog(message) {
+      console.log(message);
+      const debugConsole = document.getElementById('debug-console');
+      if (debugConsole) {
+        debugConsole.innerHTML += `<div>${new Date().toLocaleTimeString()}: ${message}</div>`;
+        debugConsole.scrollTop = debugConsole.scrollHeight;
+      }
+    }
+
+    // Show debug console (remove in production)
+    document.getElementById('debug-console').style.display = 'block';
+    debugLog('Page loaded');
+
+    // Voice Navigation State
+    let learningVoice = {
+      active: false,
+      speechQueue: [],
+      isSpeaking: false,
+      recognition: null,
+      isListening: false,
+      spacebarCount: 0,
+      spacebarTimer: null,
+      // For enhanced course navigation
+      currentCourse: "",
+      currentLevel: "all",
+      isBrowsingResources: false,
+      currentResourceIndex: 0,
+      availableResources: [],
+      waitingForResponse: false
+    };
+
+    // Check if user is logged in
+    function checkAuth() {
+      // For demo purposes, create a mock user if none exists
+      if (!localStorage.getItem('currentUser')) {
+        localStorage.setItem('currentUser', JSON.stringify({
+          name: 'Demo User',
+          email: 'demo@example.com'
+        }));
+      }
+      return JSON.parse(localStorage.getItem('currentUser'));
+    }
+
+    // Logout functionality
+    document.getElementById('logout-btn').addEventListener('click', function() {
+      localStorage.removeItem('currentUser');
+      localStorage.removeItem('learningVoiceEnabled');
+      window.location.href = '../index.html';
+    });
+
+    // NEW: Spacebar single press for reading content
+    function setupSpacebarShortcut() {
+      document.addEventListener('keydown', function(event) {
+        if (event.code === 'Space') {
+          event.preventDefault();
+          
+          clearTimeout(learningVoice.spacebarTimer);
+          learningVoice.spacebarCount++;
+          
+          // Single spacebar press - read content
+          if (learningVoice.spacebarCount === 1) {
+            document.getElementById('spacebar-indicator').style.display = 'block';
+            document.getElementById('spacebar-indicator').textContent = 'Reading page content...';
+            
+            // Read the page content
+            readPageContent();
+            
+            setTimeout(() => {
+              document.getElementById('spacebar-indicator').style.display = 'none';
+            }, 3000);
+          }
+          
+          // Triple spacebar press - toggle voice navigation
+          if (learningVoice.spacebarCount === 3) {
+            if (learningVoice.active) {
+              stopLearningVoiceNavigation();
+            } else {
+              startLearningVoiceNavigation();
+            }
+            learningVoice.spacebarCount = 0;
+            document.getElementById('spacebar-indicator').style.display = 'none';
+          }
+          
+          learningVoice.spacebarTimer = setTimeout(() => {
+            learningVoice.spacebarCount = 0;
+            document.getElementById('spacebar-indicator').style.display = 'none';
+          }, 1000);
+        }
+      });
+    }
+
+    // NEW: Function to read page content
+    function readPageContent() {
+      const pageTitle = document.querySelector('h1').textContent;
+      const pageSubtitle = document.querySelector('.page-header h2').textContent;
+      const courseSelection = document.querySelector('.course-selection h2').textContent;
+      const availableCourses = document.querySelectorAll('.course-btn');
+      const resourcesContainer = document.getElementById('resources-container');
+      
+      let content = `${pageTitle}. ${pageSubtitle}. `;
+      content += `This page provides learning resources for various programming courses and technologies. `;
+      content += `${courseSelection}. Available courses include: `;
+      
+      // List available courses
+      availableCourses.forEach((course, index) => {
+        if (index < 6) { // Read first 6 courses only
+          content += `${course.textContent}, `;
+        }
+      });
+      content += `and more. `;
+      
+      // Add current selection information
+      if (learningVoice.currentCourse) {
+        content += `Currently selected course: ${learningVoice.currentCourse}. `;
+        if (learningVoice.currentLevel !== "all") {
+          content += `Filtered by: ${learningVoice.currentLevel} level. `;
+        }
+      }
+      
+      // Add resources information
+      const resourceCards = resourcesContainer.querySelectorAll('.resource-card');
+      if (resourceCards.length > 0) {
+        content += `Showing ${resourceCards.length} learning resources. `;
+        resourceCards.forEach((card, index) => {
+          if (index < 2) { // Read first 2 resources only
+            const title = card.querySelector('h3').textContent;
+            const level = card.querySelector('.resource-level').textContent;
+            content += `${title} - ${level}. `;
+          }
+        });
+        if (resourceCards.length > 2) {
+          content += `and ${resourceCards.length - 2} more resources. `;
+        }
+      } else if (learningVoice.currentCourse) {
+        content += `No resources found for the current selection. `;
+      } else {
+        content += `Select a course to view learning resources. `;
+      }
+      
+      content += `Press spacebar three times to toggle voice navigation for hands-free control.`;
+      
+      learningSpeak(content);
+    }
+
+    // VOICE NAVIGATION FUNCTIONS
+
+    function startLearningVoiceNavigation() {
+      debugLog('Starting Learning voice navigation...');
+      
+      learningVoice.active = true;
+      
+      // Update UI
+      document.getElementById('voice-navigation-indicator').style.display = 'flex';
+      document.getElementById('voice-navigation-inactive').style.display = 'none';
+      document.getElementById('learning-voice-indicator').style.display = 'block';
+      document.getElementById('voice-toggle-btn').textContent = '🔇 Turn Off Learning Voice';
+      document.getElementById('voice-toggle-btn').classList.remove('off');
+      
+      localStorage.setItem('learningVoiceEnabled', 'true');
+      
+      setTimeout(() => {
+        startLearningVoiceRecognition();
+        learningSpeak("Welcome to the AccessAbility learning resources! I will help you find learning materials. Say 'select Python', 'select Java', or any other course to browse resources. Say 'show beginner' to filter by level, or 'help' for all commands.");
+      }, 1000);
+    }
+
+    function stopLearningVoiceNavigation() {
+      debugLog('Stopping Learning voice navigation...');
+      learningVoice.active = false;
+      
+      stopLearningVoiceRecognition();
+      
+      document.getElementById('voice-navigation-indicator').style.display = 'none';
+      document.getElementById('voice-navigation-inactive').style.display = 'flex';
+      document.getElementById('learning-voice-indicator').style.display = 'none';
+      document.getElementById('voice-toggle-btn').textContent = '🎤 Turn On Learning Voice';
+      document.getElementById('voice-toggle-btn').classList.add('off');
+      
+      localStorage.setItem('learningVoiceEnabled', 'false');
+      
+      learningSpeak("Learning voice navigation stopped.");
+      
+      // Reset browsing state
+      learningVoice.isBrowsingResources = false;
+      learningVoice.currentResourceIndex = 0;
+      learningVoice.availableResources = [];
+      learningVoice.waitingForResponse = false;
+    }
+
+    function toggleLearningVoiceNavigation() {
+      if (learningVoice.active) {
+        stopLearningVoiceNavigation();
+      } else {
+        startLearningVoiceNavigation();
+      }
+    }
+
+    // Voice Recognition
+    function startLearningVoiceRecognition() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        debugLog('Speech recognition not supported');
+        learningSpeak("Speech recognition is not supported in your browser.");
+        return;
+      }
+
+      stopLearningVoiceRecognition();
+
+      learningVoice.recognition = new SpeechRecognition();
+      learningVoice.recognition.continuous = true;
+      learningVoice.recognition.interimResults = false;
+      learningVoice.recognition.lang = 'en-US';
+
+      learningVoice.recognition.onstart = function() {
+        debugLog('Learning voice recognition started');
+        learningVoice.isListening = true;
+      };
+
+      learningVoice.recognition.onresult = function(event) {
+        const transcript = event.results[event.results.length - 1][0].transcript.toLowerCase().trim();
+        debugLog('Voice heard: ' + transcript);
+        
+        if (learningVoice.active && !learningVoice.isSpeaking) {
+          processLearningVoiceCommand(transcript);
+        }
+      };
+
+      learningVoice.recognition.onerror = function(event) {
+        debugLog('Voice recognition error: ' + event.error);
+        
+        if (event.error === 'not-allowed') {
+          learningSpeak("Microphone permission denied. Please allow microphone access for voice commands.");
+          return;
+        }
+        
+        setTimeout(() => {
+          if (learningVoice.active && !learningVoice.isSpeaking) {
+            debugLog('Restarting voice recognition after error');
+            startLearningVoiceRecognition();
+          }
+        }, 3000);
+      };
+
+      learningVoice.recognition.onend = function() {
+        debugLog('Voice recognition ended');
+        learningVoice.isListening = false;
+        
+        setTimeout(() => {
+          if (learningVoice.active && !learningVoice.isSpeaking && !learningVoice.recognition) {
+            debugLog('Restarting voice recognition');
+            startLearningVoiceRecognition();
+          }
+        }, 1000);
+      };
+
+      try {
+        learningVoice.recognition.start();
+        debugLog('Voice recognition start attempted');
+      } catch (error) {
+        debugLog('Error starting voice recognition: ' + error);
+        
+        setTimeout(() => {
+          if (learningVoice.active) {
+            startLearningVoiceRecognition();
+          }
+        }, 2000);
+      }
+    }
+
+    function stopLearningVoiceRecognition() {
+      if (learningVoice.recognition) {
+        try {
+          learningVoice.recognition.onend = null;
+          learningVoice.recognition.stop();
+          debugLog('Voice recognition stopped');
+        } catch (error) {
+          debugLog('Error stopping voice recognition: ' + error);
+        }
+        learningVoice.recognition = null;
+      }
+      learningVoice.isListening = false;
+    }
+
+    // Enhanced resource browsing function
+    function startResourceBrowsing() {
+      if (!learningVoice.currentCourse) {
+        learningSpeak("Please select a course first by saying 'select' followed by the course name.");
+        return;
+      }
+      
+      // Filter resources based on current course and level
+      let filteredResources = allResources.filter(resource => 
+        resource.courseName.toLowerCase().includes(learningVoice.currentCourse.toLowerCase())
+      );
+
+      if (learningVoice.currentLevel !== "all") {
+        filteredResources = filteredResources.filter(resource => 
+          resource.level === learningVoice.currentLevel
+        );
+      }
+
+      if (filteredResources.length === 0) {
+        learningSpeak(`No ${learningVoice.currentLevel !== "all" ? learningVoice.currentLevel + " " : ""}resources found for ${learningVoice.currentCourse}.`);
+        return;
+      }
+
+      learningVoice.isBrowsingResources = true;
+      learningVoice.currentResourceIndex = 0;
+      learningVoice.availableResources = filteredResources;
+      learningVoice.waitingForResponse = false;
+      
+      learningSpeak(`Found ${filteredResources.length} resources for ${learningVoice.currentCourse} ${learningVoice.currentLevel !== "all" ? "at " + learningVoice.currentLevel + " level" : ""}. Starting resource browser.`);
+      
+      // Read the first resource and ask for action
+      readCurrentResourceAndAsk();
+    }
+
+    // Read current resource details and ask for action
+    function readCurrentResourceAndAsk() {
+      if (!learningVoice.isBrowsingResources || learningVoice.availableResources.length === 0) return;
+      
+      const resource = learningVoice.availableResources[learningVoice.currentResourceIndex];
+      
+      // Speak the resource details
+      learningSpeak(`Resource ${learningVoice.currentResourceIndex + 1} of ${learningVoice.availableResources.length}. ${resource.courseName} - ${resource.level} level. Do you want to access this resource? Say 'yes' to open it, 'no' to skip to the next one, 'next' for the next resource, 'previous' for the previous resource, or 'stop browsing' to exit.`, 
+        function() {
+          // Set flag to wait for user response
+          learningVoice.waitingForResponse = true;
+        }
+      );
+    }
+
+    // Open current resource
+    function openCurrentResource() {
+      if (!learningVoice.isBrowsingResources || learningVoice.availableResources.length === 0) return;
+      
+      const resource = learningVoice.availableResources[learningVoice.currentResourceIndex];
+      window.open(resource.sourceLink, '_blank');
+      learningSpeak(`Opening ${resource.courseName} resource in new tab.`);
+      
+      // Move to next resource after a short delay
+      setTimeout(() => {
+        moveToNextResource();
+      }, 2000);
+    }
+
+    // Move to next resource
+    function moveToNextResource() {
+      learningVoice.currentResourceIndex++;
+      
+      if (learningVoice.currentResourceIndex >= learningVoice.availableResources.length) {
+        learningSpeak("You've reached the end of the resources. Exiting browser.");
+        learningVoice.isBrowsingResources = false;
+        learningVoice.waitingForResponse = false;
+        return;
+      }
+      
+      // Read the next resource
+      readCurrentResourceAndAsk();
+    }
+
+    // Move to previous resource
+    function moveToPreviousResource() {
+      learningVoice.currentResourceIndex = Math.max(0, learningVoice.currentResourceIndex - 1);
+      readCurrentResourceAndAsk();
+    }
+
+    // Process voice commands
+    function processLearningVoiceCommand(command) {
+      if (!learningVoice.active) return false;
+      
+      debugLog('Processing command: ' + command);
+      
+      // Handle resource browsing mode - when waiting for user response
+      if (learningVoice.isBrowsingResources && learningVoice.waitingForResponse) {
+        learningVoice.waitingForResponse = false;
+        
+        switch(command) {
+          case 'yes':
+          case 'open':
+          case 'access':
+          case 'go':
+            openCurrentResource();
+            return true;
+            
+          case 'no':
+          case 'skip':
+          case 'next':
+            learningSpeak("Skipping to next resource.");
+            moveToNextResource();
+            return true;
+            
+          case 'previous':
+          case 'back':
+            moveToPreviousResource();
+            return true;
+            
+          case 'stop browsing':
+          case 'cancel':
+          case 'exit':
+          case 'return':
+            learningSpeak("Exiting resource browser.");
+            learningVoice.isBrowsingResources = false;
+            return true;
+            
+          default:
+            learningSpeak("I didn't understand. Please say 'yes' to open this resource, 'no' to skip it, 'next' for the next resource, 'previous' for the previous resource, or 'stop browsing' to exit.");
+            learningVoice.waitingForResponse = true;
+            return true;
+        }
+      }
+      
+      // Handle resource browsing mode - navigation commands
+      if (learningVoice.isBrowsingResources) {
+        switch(command) {
+          case 'next resource':
+          case 'next':
+            moveToNextResource();
+            return true;
+            
+          case 'previous resource':
+          case 'previous':
+          case 'back':
+            moveToPreviousResource();
+            return true;
+            
+          case 'open resource':
+          case 'open':
+            openCurrentResource();
+            return true;
+            
+          case 'stop browsing':
+          case 'cancel':
+          case 'exit':
+          case 'return':
+            learningSpeak("Exiting resource browser.");
+            learningVoice.isBrowsingResources = false;
+            return true;
+            
+          default:
+            learningSpeak("Please say 'open resource' to open the current resource, 'next resource' for the next one, or 'stop browsing' to exit.");
+            return true;
+        }
+      }
+      
+      // Regular navigation commands
+      switch(command) {
+        case 'add resource':
+        case 'new resource':
+        case 'create resource':
+          document.getElementById('add-resource-btn').click();
+          learningSpeak("Opening add resource form.");
+          return true;
+          
+        case 'show beginner':
+        case 'beginner level':
+        case 'filter beginner':
+          document.querySelector('.level-btn[data-level="Beginner"]').click();
+          learningSpeak("Showing beginner level resources. Say 'browse resources' to view them.");
+          return true;
+          
+        case 'show intermediate':
+        case 'intermediate level':
+        case 'filter intermediate':
+          document.querySelector('.level-btn[data-level="Intermediate"]').click();
+          learningSpeak("Showing intermediate level resources. Say 'browse resources' to view them.");
+          return true;
+          
+        case 'show advanced':
+        case 'advanced level':
+        case 'filter advanced':
+          document.querySelector('.level-btn[data-level="Advanced"]').click();
+          learningSpeak("Showing advanced level resources. Say 'browse resources' to view them.");
+          return true;
+          
+        case 'show all levels':
+        case 'all levels':
+        case 'clear filter':
+          document.querySelector('.level-btn[data-level="all"]').click();
+          learningSpeak("Showing resources for all levels. Say 'browse resources' to view them.");
+          return true;
+          
+        // Enhanced course selection and browsing
+        case 'browse resources':
+        case 'view resources':
+        case 'show resources':
+          startResourceBrowsing();
+          return true;
+          
+        case 'help':
+        case 'commands':
+          toggleHelp();
+          learningSpeak("Showing available voice commands");
+          return true;
+          
+        case 'stop learning':
+        case 'stop navigation':
+        case 'exit learning':
+        case 'turn off voice':
+          stopLearningVoiceNavigation();
+          return true;
+          
+        case 'turn on voice':
+          startLearningVoiceNavigation();
+          return true;
+
+        // Go Home command
+        case 'go home':
+        case 'home':
+        case 'main page':
+        case 'home page':
+          learningSpeak("Going to home page.");
+          stopLearningVoiceNavigation();
+          setTimeout(() => {
+            window.location.href = "../index.html";
+          }, 1000);
+          return true;
+          
+        default:
+          // Handle course selection commands
+          if (command.startsWith('select ')) {
+            const courseName = command.replace('select ', '').toLowerCase();
+            const courseBtn = document.querySelector(`.course-btn[data-course="${courseName}"]`);
+            if (courseBtn) {
+              courseBtn.click();
+              learningSpeak(`Selected ${courseName} course. Now say 'show beginner', 'show intermediate', or 'show advanced' to filter by level, or 'browse resources' to view available resources.`);
+              return true;
+            } else {
+              learningSpeak(`Course ${courseName} not found. Available courses are: Python, Java, JavaScript, HTML, CSS, Docker, React, and Node.js.`);
+              return true;
+            }
+          }
+          
+          // Handle level selection commands
+          if (command.startsWith('show ')) {
+            const levelName = command.replace('show ', '');
+            if (levelName === 'beginner' || levelName === 'intermediate' || levelName === 'advanced') {
+              const levelBtn = document.querySelector(`.level-btn[data-level="${levelName.charAt(0).toUpperCase() + levelName.slice(1)}"]`);
+              if (levelBtn) {
+                levelBtn.click();
+                learningSpeak(`Showing ${levelName} level resources. Say 'browse resources' to view them.`);
+                return true;
+              }
+            }
+          }
+          
+          debugLog('Unknown command: ' + command);
+          return false;
+      }
+    }
+
+    // Enhanced Speech function with callback support
+    function learningSpeak(text, onEndCallback = null) {
+      if (!('speechSynthesis' in window)) return;
+      
+      debugLog('Speaking: ' + text);
+      
+      if (window.speechSynthesis.speaking) {
+        window.speechSynthesis.cancel();
+      }
+      
+      stopLearningVoiceRecognition();
+      
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.rate = 0.9;
+      utterance.pitch = 1;
+      utterance.volume = 0.8;
+      
+      learningVoice.isSpeaking = true;
+      
+      utterance.onstart = function() {
+        debugLog('Speech started');
+      };
+      
+      utterance.onend = function() {
+        debugLog('Speech ended');
+        learningVoice.isSpeaking = false;
+        
+        // Call the callback if provided
+        if (onEndCallback && typeof onEndCallback === 'function') {
+          onEndCallback();
+        }
+        
+        setTimeout(() => {
+          if (learningVoice.active && !learningVoice.isSpeaking) {
+            startLearningVoiceRecognition();
+          }
+        }, 500);
+      };
+      
+      utterance.onerror = function(event) {
+        debugLog('Speech error: ' + event.error);
+        learningVoice.isSpeaking = false;
+        
+        setTimeout(() => {
+          if (learningVoice.active && !learningVoice.isSpeaking) {
+            startLearningVoiceRecognition();
+          }
+        }, 500);
+      };
+      
+      setTimeout(() => {
+        window.speechSynthesis.speak(utterance);
+      }, 100);
+    }
+
+    function toggleHelp() {
+      const help = document.getElementById('voice-command-help');
+      help.style.display = help.style.display === 'block' ? 'none' : 'block';
+    }
+
+    // ACCESSIBILITY FEATURES
+
+    // High Contrast Mode
+    function toggleHighContrast() {
+      document.body.classList.toggle('high-contrast');
+      const isEnabled = document.body.classList.contains('high-contrast');
+      localStorage.setItem('highContrast', isEnabled);
+      learningSpeak(isEnabled ? "High contrast mode enabled" : "High contrast mode disabled");
+    }
+
+    // Dyslexic Font Mode
+    function toggleDyslexicFont() {
+      document.body.classList.toggle('dyslexic-font');
+      const isEnabled = document.body.classList.contains('dyslexic-font');
+      localStorage.setItem('dyslexicFont', isEnabled);
+      learningSpeak(isEnabled ? "Dyslexic font enabled" : "Dyslexic font disabled");
+    }
+
+    // Zoom functionality
+    let currentZoom = 100;
+    function zoomIn() {
+      currentZoom += 10;
+      document.body.style.zoom = currentZoom + '%';
+      learningSpeak(`Zoom level ${currentZoom} percent`);
+    }
+
+    function zoomOut() {
+      currentZoom = Math.max(50, currentZoom - 10);
+      document.body.style.zoom = currentZoom + '%';
+      learningSpeak(`Zoom level ${currentZoom} percent`);
+    }
+
+    function resetZoom() {
+      currentZoom = 100;
+      document.body.style.zoom = '100%';
+      learningSpeak("Zoom reset to normal");
+    }
+
+    // Read aloud functionality
+    function readAloud() {
+      readPageContent();
+    }
+
+    function pauseReading() {
+      window.speechSynthesis.pause();
+      learningSpeak("Reading paused");
+    }
+
+    function resumeReading() {
+      window.speechSynthesis.resume();
+      learningSpeak("Reading resumed");
+    }
+
+    // Setup accessibility event listeners
+    function setupAccessibilityListeners() {
+      // High contrast toggle
+      document.getElementById('high-contrast-toggle').addEventListener('click', toggleHighContrast);
+      
+      // Dyslexic font toggle
+      document.getElementById('font-toggle').addEventListener('click', toggleDyslexicFont);
+      
+      // Zoom controls
+      document.getElementById('zoom-in').addEventListener('click', zoomIn);
+      document.getElementById('zoom-out').addEventListener('click', zoomOut);
+      document.getElementById('reset-zoom').addEventListener('click', resetZoom);
+      
+      // Read aloud controls
+      document.getElementById('read-aloud-toggle').addEventListener('click', readAloud);
+      document.getElementById('pause-read').addEventListener('click', pauseReading);
+      document.getElementById('resume-read').addEventListener('click', resumeReading);
+      
+      // Voice commands toggle
+      document.getElementById('voice-command-toggle').addEventListener('click', function() {
+        if (learningVoice.active) {
+          stopLearningVoiceNavigation();
+        } else {
+          startLearningVoiceNavigation();
+        }
+      });
+    }
+
+    // Restore user preferences
+    function restorePreferences() {
+      if (localStorage.getItem('highContrast') === 'true') {
+        document.body.classList.add('high-contrast');
+      }
+      if (localStorage.getItem('dyslexicFont') === 'true') {
+        document.body.classList.add('dyslexic-font');
+      }
+      if (localStorage.getItem('learningVoiceEnabled') === 'true') {
+        startLearningVoiceNavigation();
+      }
+    }
+
+    // LEARNING FUNCTIONALITY
+    let allResources = [];
+
+    // Toggle add resource form
+    document.getElementById("add-resource-btn").addEventListener("click", () => {
+      const formContainer = document.getElementById("add-resource-container");
+      formContainer.style.display = formContainer.style.display === 'block' ? 'none' : 'block';
+    });
+
+    // Cancel button
+    document.getElementById("cancel-btn").addEventListener("click", () => {
+      document.getElementById("add-resource-container").style.display = 'none';
+      document.getElementById("resourceForm").reset();
+    });
+
+    // Form submission
+    document.getElementById("resourceForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const courseName = document.getElementById("courseName").value;
+      const level = document.getElementById("level").value;
+      const sourceLink = document.getElementById("sourceLink").value;
+
+      // Add to resources
+      const newResource = {
+        _id: 'resource-' + Date.now(),
+        courseName: courseName,
+        level: level,
+        sourceLink: sourceLink,
+        createdAt: new Date()
+      };
+      
+      allResources.unshift(newResource);
+      
+      alert("Resource added successfully!");
+      document.getElementById("resourceForm").reset();
+      document.getElementById("add-resource-container").style.display = 'none';
+      
+      // Refresh display if this course is selected
+      if (learningVoice.currentCourse && courseName.toLowerCase().includes(learningVoice.currentCourse.toLowerCase())) {
+        filterResources();
+      }
+    });
+
+    // Course selection
+    document.querySelectorAll('.course-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.course-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        learningVoice.currentCourse = btn.dataset.course;
+        filterResources();
+      });
+    });
+
+    // Level selection
+    document.querySelectorAll('.level-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.level-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        learningVoice.currentLevel = btn.dataset.level;
+        filterResources();
+      });
+    });
+
+    // Filter and display resources based on course and level
+    function filterResources() {
+      const container = document.getElementById('resources-container');
+      
+      if (!learningVoice.currentCourse) {
+        container.innerHTML = '<div class="no-resources">Select a course to view learning resources</div>';
+        return;
+      }
+
+      let filteredResources = allResources.filter(resource => 
+        resource.courseName.toLowerCase().includes(learningVoice.currentCourse.toLowerCase())
+      );
+
+      if (learningVoice.currentLevel !== "all") {
+        filteredResources = filteredResources.filter(resource => 
+          resource.level === learningVoice.currentLevel
+        );
+      }
+
+      if (filteredResources.length === 0) {
+        container.innerHTML = `<div class="no-resources">No ${learningVoice.currentLevel !== "all" ? learningVoice.currentLevel + " " : ""}resources found for ${learningVoice.currentCourse}</div>`;
+        return;
+      }
+
+      container.innerHTML = filteredResources.map(resource => `
+        <div class="resource-card">
+          <div class="video-container">
+            <div>${resource.courseName} - ${resource.level}</div>
+          </div>
+          <div class="resource-content">
+            <h3>${resource.courseName}</h3>
+            <div class="resource-meta">
+              <span class="resource-level">${resource.level}</span>
+              <span>${new Date(resource.createdAt).toLocaleDateString()}</span>
+            </div>
+            <a href="${resource.sourceLink}" target="_blank" class="resource-link">Access Resource</a>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Initialize when page loads
+    document.addEventListener('DOMContentLoaded', function() {
+      const user = checkAuth();
+      if (user) {
+        debugLog('User authenticated: ' + user.name);
+        
+        setupSpacebarShortcut();
+        setupAccessibilityListeners();
+        restorePreferences();
+        
+        // Add help toggle button
+        const helpBtn = document.createElement('button');
+        helpBtn.textContent = 'Learning Voice Help';
+        helpBtn.className = 'btn btn-outline';
+        helpBtn.style.position = 'fixed';
+        helpBtn.style.bottom = '20px';
+        helpBtn.style.left = '20px';
+        helpBtn.style.zIndex = '1000';
+        helpBtn.onclick = toggleHelp;
+        document.body.appendChild(helpBtn);
+        
+        // Load sample resources
+        allResources = [
+          {
+            _id: "1",
+            courseName: "Python",
+            level: "Beginner",
+            sourceLink: "https://www.learnpython.org/",
+            createdAt: new Date()
+          },
+          {
+            _id: "2",
+            courseName: "Python",
+            level: "Intermediate",
+            sourceLink: "https://realpython.com/",
+            createdAt: new Date()
+          },
+          {
+            _id: "3",
+            courseName: "Java",
+            level: "Beginner",
+            sourceLink: "https://www.learnjavaonline.org/",
+            createdAt: new Date()
+          },
+          {
+            _id: "4",
+            courseName: "JavaScript",
+            level: "Beginner",
+            sourceLink: "https://www.javascript.com/",
+            createdAt: new Date()
+          },
+          {
+            _id: "5",
+            courseName: "HTML",
+            level: "Beginner",
+            sourceLink: "https://www.w3schools.com/html/",
+            createdAt: new Date()
+          },
+          {
+            _id: "6",
+            courseName: "CSS",
+            level: "Intermediate",
+            sourceLink: "https://css-tricks.com/",
+            createdAt: new Date()
+          },
+          {
+            _id: "7",
+            courseName: "Docker",
+            level: "Beginner",
+            sourceLink: "https://docs.docker.com/get-started/",
+            createdAt: new Date()
+          }
+        ];
+        
+        debugLog('Page initialization complete');
+      }
+    });
+  </script>
+</body>
+</html>

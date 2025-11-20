@@ -1,0 +1,1767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Community - AccessAbility</title>
+  <link rel="stylesheet" href="../styles/main.css" />
+  <link rel="stylesheet" href="../styles/accessibility.css" />
+  <link rel="stylesheet" href="../styles/community.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Open+Dyslexic&display=swap" rel="stylesheet" />
+  <style>
+    /* Your existing CSS styles remain the same */
+    .post-form { margin-bottom: 2rem; padding: 1.5rem; background: white; border-radius: 12px; box-shadow: var(--shadow-sm); }
+    .post-input { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ddd; border-radius: 8px; font-size: 1rem; }
+    .image-preview { max-width: 200px; max-height: 200px; margin: 10px 0; border-radius: 8px; display: none; }
+    .post-list { display: flex; flex-direction: column; gap: 1.5rem; }
+    .post { background: white; padding: 1.5rem; border-radius: 12px; box-shadow: var(--shadow-sm); transition: all 0.3s ease; }
+    .post.active { border: 3px solid #4a90e2; box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.3); }
+    .post-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .post-header img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+    .post-actions { display: flex; gap: 1rem; margin-top: 12px; }
+    .action-btn { background: none; border: none; font-size: 1.2rem; cursor: pointer; padding: 8px 12px; border-radius: 6px; transition: all 0.2s; }
+    .action-btn:hover { background: #f5f5f5; }
+    .action-btn.liked { color: #ea4335; background: #ffeaea; }
+    .comments { margin-top: 1rem; padding-left: 1rem; border-left: 3px solid #eee; }
+    .comment { margin: 12px 0; padding: 12px; background: #f8f9fa; border-radius: 8px; }
+    .comment-header { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .comment-header img { width: 30px; height: 30px; border-radius: 50%; }
+    .comment-user { font-weight: bold; font-size: 0.9rem; }
+    .comment-time { font-size: 0.8rem; color: #666; }
+    .comment-content { font-size: 0.9rem; line-height: 1.4; }
+    .comment-input { display: flex; gap: 8px; margin-top: 12px; }
+    .comment-input input { flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 0.9rem; }
+    .comment-input button { padding: 10px 16px; background: #4a90e2; color: white; border: none; border-radius: 6px; cursor: pointer; }
+    .comment-input button:hover { background: #357abd; }
+    .post-actions-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 10px;
+    }
+    .file-icon {
+      cursor: pointer;
+      font-size: 24px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: #eee;
+      border: 1px solid #ccc;
+    }
+    #post-image {
+      display: none;
+    }
+    .post-image {
+      max-width: 100%;
+      border-radius: 8px;
+      margin-top: 10px;
+    }
+    .show-comments-btn {
+      background: none;
+      border: none;
+      color: #4a90e2;
+      cursor: pointer;
+      font-size: 0.9rem;
+      padding: 5px 0;
+      margin-top: 8px;
+    }
+    .show-comments-btn:hover {
+      text-decoration: underline;
+    }
+    .comments-section {
+      display: none;
+      margin-top: 1rem;
+    }
+    .voice-navigation-active {
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      background: #4a90e2;
+      color: white;
+      padding: 10px 15px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      z-index: 1000;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+      animation: pulse 2s infinite;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .voice-navigation-inactive {
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      background: #666;
+      color: white;
+      padding: 10px 15px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      z-index: 1000;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+    .voice-command-help {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: white;
+      border: 2px solid #4a90e2;
+      border-radius: 10px;
+      padding: 15px;
+      max-width: 300px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      z-index: 1000;
+      display: none;
+    }
+    .voice-command-help h4 {
+      margin: 0 0 10px 0;
+      color: #4a90e2;
+    }
+    .voice-command-help ul {
+      margin: 0;
+      padding-left: 20px;
+    }
+    .voice-command-help li {
+      margin: 5px 0;
+      font-size: 0.9rem;
+    }
+    .close-help {
+      position: absolute;
+      top: 5px;
+      right: 10px;
+      background: none;
+      border: none;
+      font-size: 1.2rem;
+      cursor: pointer;
+      color: #666;
+    }
+    .community-commands {
+      background: #e8f4ff;
+      border-left: 4px solid #4a90e2;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 4px;
+    }
+    .voice-control-btn {
+      background: rgba(255,255,255,0.2);
+      border: 1px solid rgba(255,255,255,0.3);
+      color: white;
+      padding: 4px 8px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .voice-control-btn:hover {
+      background: rgba(255,255,255,0.3);
+    }
+    .voice-toggle-container {
+      position: fixed;
+      top: 70px;
+      right: 20px;
+      z-index: 1000;
+    }
+    .voice-toggle-btn {
+      background: #4a90e2;
+      color: white;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+      transition: all 0.3s ease;
+    }
+    .voice-toggle-btn:hover {
+      background: #357abd;
+      transform: translateY(-2px);
+    }
+    .voice-toggle-btn.off {
+      background: #666;
+    }
+    .voice-toggle-btn.off:hover {
+      background: #555;
+    }
+    .voice-post-creation {
+      background: #e8f4ff;
+      border: 2px solid #4a90e2;
+      border-radius: 10px;
+      padding: 15px;
+      margin: 10px 0;
+    }
+    .voice-post-creation h4 {
+      margin: 0 0 10px 0;
+      color: #4a90e2;
+    }
+    .community-voice-indicator {
+      position: fixed;
+      top: 120px;
+      right: 20px;
+      background: #4a90e2;
+      color: white;
+      padding: 8px 12px;
+      border-radius: 15px;
+      font-size: 0.8rem;
+      z-index: 1000;
+      display: none;
+    }
+    .auto-voice-notice {
+      position: fixed;
+      top: 160px;
+      right: 20px;
+      background: #28a745;
+      color: white;
+      padding: 8px 12px;
+      border-radius: 15px;
+      font-size: 0.8rem;
+      z-index: 1000;
+      display: none;
+    }
+    .speech-mode-active {
+      background: #ffeb3b !important;
+      color: #333 !important;
+      border: 2px solid #ffc107 !important;
+    }
+    .spacebar-indicator {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.8);
+      color: white;
+      padding: 10px 20px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      z-index: 1000;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Accessibility Bar -->
+  <div id="accessibility-controls" class="accessibility-bar">
+    <button id="read-aloud-toggle" class="accessibility-btn">Read Aloud</button>
+    <button id="pause-read" class="accessibility-btn">Pause</button>
+    <button id="resume-read" class="accessibility-btn">Resume</button>
+    <button id="voice-command-toggle" class="accessibility-btn">Voice Commands</button>
+    <button id="font-toggle" class="accessibility-btn">Dyslexic Font</button>
+    <button id="high-contrast-toggle" class="accessibility-btn">High Contrast</button>
+  </div>
+
+  <!-- Spacebar Indicator -->
+  <div id="spacebar-indicator" class="spacebar-indicator">
+    Press Spacebar 3 times to activate Voice Navigation
+  </div>
+
+  <!-- Community Voice Navigation Indicator -->
+  <div id="community-voice-indicator" class="community-voice-indicator">
+    🎤 Community Voice Active
+  </div>
+
+  <!-- Voice Navigation Indicator -->
+  <div id="voice-navigation-indicator" class="voice-navigation-active" style="display: none;">
+    <span>🎤 Community Voice Navigation Active</span>
+    <button class="voice-control-btn" onclick="stopCommunityVoiceNavigation()">Turn Off</button>
+  </div>
+
+  <div id="voice-navigation-inactive" class="voice-navigation-inactive" style="display: none;">
+    <span>🔇 Voice Navigation Off</span>
+    <button class="voice-control-btn" onclick="startCommunityVoiceNavigation()">Turn On</button>
+  </div>
+
+  <!-- Voice Toggle Button -->
+  <div class="voice-toggle-container">
+    <button id="voice-toggle-btn" class="voice-toggle-btn" onclick="toggleCommunityVoiceNavigation()">
+      🎤 Turn On Community Voice
+    </button>
+  </div>
+
+  <!-- Voice Command Help -->
+  <div id="voice-command-help" class="voice-command-help">
+    <button class="close-help" onclick="toggleHelp()">×</button>
+    <h4>Community Voice Commands</h4>
+    <div class="community-commands">
+      <strong>Post Navigation:</strong>
+      <ul>
+        <li><strong>"Next post"</strong> - Go to next post</li>
+        <li><strong>"Previous post"</strong> - Go to previous post</li>
+        <li><strong>"Like post"</strong> - Like current post</li>
+        <li><strong>"Comment"</strong> - Add voice comment</li>
+        <li><strong>"Skip"</strong> - Skip to next post</li>
+        <li><strong>"Read post"</strong> - Read current post again</li>
+        <li><strong>"View posts"</strong> - Read all posts overview</li>
+        <li><strong>"Read comments"</strong> - Read comments on current post</li>
+      </ul>
+    </div>
+    <div class="voice-post-creation">
+      <strong>Create Posts:</strong>
+      <ul>
+        <li><strong>"Create post"</strong> - Start creating a new post</li>
+        <li><strong>Speak your content</strong> - Converts speech to text</li>
+        <li><strong>"Post it"</strong> - Publish your post</li>
+        <li><strong>"Cancel post"</strong> - Cancel post creation</li>
+      </ul>
+    </div>
+    <div class="voice-post-creation">
+      <strong>Commenting:</strong>
+      <ul>
+        <li><strong>"Comment"</strong> - Start voice comment</li>
+        <li><strong>Speak your comment</strong> - Converts speech to text</li>
+        <li><strong>"Post comment"</strong> - Submit comment</li>
+        <li><strong>"Cancel"</strong> - Cancel commenting</li>
+        <li><strong>"Read comments"</strong> - Read all comments</li>
+      </ul>
+    </div>
+    <strong>General Commands:</strong>
+    <ul>
+      <li><strong>"Help"</strong> - Show this help</li>
+      <li><strong>"Stop community"</strong> - Stop community navigation</li>
+      <li><strong>"Turn off voice"</strong> - Turn off voice navigation</li>
+      <li><strong>"Turn on voice"</strong> - Turn on voice navigation</li>
+    </ul>
+    <div class="voice-post-creation">
+      <strong>Keyboard Shortcut:</strong>
+      <ul>
+        <li><strong>Press Spacebar 3 times</strong> - Toggle Voice Navigation</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <nav class="main-nav">
+    <div class="nav-container">
+      <h1 class="logo">AccessAbility</h1>
+      <ul class="nav-menu">
+        <li><a href="../index.html" class="nav-link">Home</a></li>
+        <li><a href="community.html" class="nav-link">Community</a></li>
+        <li><a href="jobs.html" class="nav-link">Jobs</a></li>
+        <li><a href="map.html" class="nav-link">Accessibility Map</a></li>
+        <li><a href="schemes.html" class="nav-link">Government Schemes</a></li>
+        <li><a href="learning.html" class="nav-link">Learning Resources</a></li>
+        <li><a href="profile.html" class="nav-link">Profile</a></li>
+      </ul>
+      <div class="auth-buttons">
+        <button id="logout-btn" class="btn btn-outline">Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main-content">
+        <h4>Press spacebar 3 times to activate voice navigation</h4>
+    <h2>Community Feed</h2>
+
+    <!-- Post Form -->
+    <div class="post-form" id="post-form">
+      <!-- Caption Textarea -->
+      <textarea id="post-caption" class="post-input" placeholder="Share your thoughts..." rows="3"></textarea>
+
+      <!-- Image Preview -->
+      <img id="image-preview" class="image-preview" alt="Preview" />
+
+      <!-- File selector + Post Button -->
+      <div class="post-actions-row">
+        <!-- PAPERCLIP ICON -->
+        <label class="file-icon">
+          🖇️
+          <input type="file" id="post-image" accept="image/*" hidden>
+        </label>
+
+        <!-- POST BUTTON -->
+        <button id="post-btn" class="btn btn-primary">Post</button>
+      </div>
+    </div>
+
+    <!-- Posts List -->
+    <div id="posts-container" class="post-list">
+      <!-- Posts will be loaded here -->
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="main-footer">
+    <div class="footer-content">
+      <div class="footer-section">
+        <h3>AccessAbility</h3>
+        <p>Creating inclusive spaces for everyone.</p>
+      </div>
+      <div class="footer-section">
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="../index.html">Home</a></li>
+          <li><a href="community.html">Community</a></li>
+          <li><a href="profile.html">Profile</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 AccessAbility. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <div id="speech-feedback" class="speech-feedback" aria-live="polite"></div>
+
+  <!-- Scripts -->
+  <script src="../scripts/speech.js"></script>
+  <script src="../scripts/main.js"></script>
+  <script>
+    // Voice Navigation State - SEPARATE from main.js
+    let communityVoice = {
+      active: false,
+      currentPostIndex: 0,
+      posts: [],
+      isCreatingPost: false,
+      currentAction: null, // 'commenting' or 'creating_post'
+      postContent: '',
+      commentContent: '',
+      currentPostId: null,
+      // Separate speech synthesis to avoid conflicts
+      speechQueue: [],
+      isSpeaking: false,
+      // Voice recognition
+      recognition: null,
+      isListening: false,
+      // Track if page was opened via voice command
+      openedViaVoice: false,
+      // Spacebar counter for triple-press activation
+      spacebarCount: 0,
+      spacebarTimer: null
+    };
+
+    // Check if user is logged in
+    function checkAuth() {
+        const currentUser = localStorage.getItem('currentUser');
+        if (!currentUser) {
+            window.location.href = '../index.html';
+            return false;
+        }
+        return JSON.parse(currentUser);
+    }
+
+    // Logout functionality
+    document.getElementById('logout-btn').addEventListener('click', function() {
+        localStorage.removeItem('currentUser');
+        localStorage.removeItem('likedPosts');
+        localStorage.removeItem('comments');
+        localStorage.removeItem('communityVoiceEnabled');
+        window.location.href = '../index.html';
+    });
+
+    // Track liked posts and comments
+    let likedPosts = JSON.parse(localStorage.getItem('likedPosts') || '{}');
+    let allComments = JSON.parse(localStorage.getItem('comments') || '{}');
+
+    // Spacebar triple-press detection
+    function setupSpacebarShortcut() {
+      document.addEventListener('keydown', function(event) {
+        if (event.code === 'Space') {
+          event.preventDefault(); // Prevent page scrolling
+          
+          clearTimeout(communityVoice.spacebarTimer);
+          communityVoice.spacebarCount++;
+          
+          // Show indicator
+          document.getElementById('spacebar-indicator').style.display = 'block';
+          document.getElementById('spacebar-indicator').textContent = 
+            `Press Spacebar ${3 - communityVoice.spacebarCount} more times to activate Voice Navigation`;
+          
+          if (communityVoice.spacebarCount === 3) {
+            // Triple press detected - toggle voice navigation
+            if (communityVoice.active) {
+              stopCommunityVoiceNavigation();
+            } else {
+              startCommunityVoiceNavigation();
+            }
+            communityVoice.spacebarCount = 0;
+            document.getElementById('spacebar-indicator').style.display = 'none';
+          }
+          
+          // Reset counter after 1 second
+          communityVoice.spacebarTimer = setTimeout(() => {
+            communityVoice.spacebarCount = 0;
+            document.getElementById('spacebar-indicator').style.display = 'none';
+          }, 1000);
+        }
+      });
+    }
+
+    // ADD MISSING FUNCTION: getFallbackPosts
+    function getFallbackPosts() {
+      return [
+        {
+          id: '1',
+          user_name: 'John Doe',
+          user_avatar: 'https://ui-avatars.com/api/?name=John+Doe&background=4a90e2&color=fff&size=40',
+          content: 'Welcome to the AccessAbility community! Voice navigation with speech-to-text is now working!',
+          created_at: new Date().toISOString(),
+          likes: 5,
+          image_url: null
+        },
+        {
+          id: '2', 
+          user_name: 'Sarah Smith',
+          user_avatar: 'https://ui-avatars.com/api/?name=Sarah+Smith&background=4a90e2&color=fff&size=40',
+          content: 'Try saying "comment" on any post to add a voice comment, or "create post" to make a new post with speech!',
+          created_at: new Date(Date.now() - 3600000).toISOString(),
+          likes: 3,
+          image_url: null
+        },
+        {
+          id: '3',
+          user_name: 'Mike Johnson',
+          user_avatar: 'https://ui-avatars.com/api/?name=Mike+Johnson&background=4a90e2&color=fff&size=40',
+          content: 'The speech-to-text feature converts your voice to text automatically. Just speak naturally!',
+          created_at: new Date(Date.now() - 7200000).toISOString(),
+          likes: 8,
+          image_url: null
+        }
+      ];
+    }
+
+    // Enhanced fetch with better path handling
+    async function safeFetch(url, options = {}) {
+        try {
+            // Handle different URL formats
+            let fullUrl = url;
+            
+            if (url.startsWith('api/')) {
+                // API calls - use relative path
+                fullUrl = url;
+            } else if (!url.startsWith('http')) {
+                // Direct PHP files - use current directory
+                fullUrl = url;
+            }
+            
+            console.log(`Fetching from: ${fullUrl}`);
+            
+            const response = await fetch(fullUrl, {
+                ...options,
+                headers: {
+                    'Content-Type': 'application/json',
+                    ...options.headers
+                }
+            });
+            
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            
+            const text = await response.text();
+            
+            if (!text.trim()) {
+                throw new Error('Empty response from server');
+            }
+            
+            return JSON.parse(text);
+        } catch (error) {
+            console.warn(`API call failed for ${url}:`, error.message);
+            
+            // Return fallback data for critical endpoints
+            if (url === 'get_posts.php') {
+                console.log('Using fallback posts data');
+                return getFallbackPosts();
+            }
+            
+            // For API calls, return success for demo purposes
+            if (url.includes('api/')) {
+                console.log('Using fallback response for API call');
+                return getFallbackApiResponse(url);
+            }
+            
+            throw error;
+        }
+    }
+
+    // Fallback API responses
+    function getFallbackApiResponse(url) {
+        if (url.includes('like_post.php')) {
+            return {
+                success: true,
+                message: 'Like updated successfully (fallback)',
+                likes: Math.floor(Math.random() * 20) + 1
+            };
+        }
+        
+        if (url.includes('create_post.php')) {
+            return {
+                success: true,
+                message: 'Post created successfully (fallback)',
+                post: {
+                    id: 'fallback-' + Date.now(),
+                    user_name: 'You',
+                    user_avatar: 'https://ui-avatars.com/api/?name=You&background=4a90e2&color=fff&size=40',
+                    content: 'Fallback post content',
+                    created_at: new Date().toISOString(),
+                    likes: 0,
+                    image_url: null
+                }
+            };
+        }
+        
+        if (url.includes('add_comment.php')) {
+            return {
+                success: true,
+                message: 'Comment added successfully (fallback)',
+                comment: {
+                    id: 'comment-fallback-' + Date.now(),
+                    user_name: 'You',
+                    user_avatar: 'https://ui-avatars.com/api/?name=You&background=4a90e2&color=fff&size=30',
+                    content: 'Fallback comment',
+                    created_at: new Date().toISOString()
+                }
+            };
+        }
+        
+        return { success: false, message: 'Unknown API endpoint' };
+    }
+
+    // Load posts from PHP backend
+    async function loadPosts() {
+        try {
+            console.log('Loading posts...');
+            const posts = await safeFetch('get_posts.php');
+            console.log('Loaded posts:', posts);
+            
+            const postsContainer = document.getElementById('posts-container');
+            postsContainer.innerHTML = '';
+            
+            posts.forEach(post => {
+                const postElement = createPostElement(post);
+                postsContainer.appendChild(postElement);
+            });
+            
+            // Store posts for voice navigation
+            communityVoice.posts = Array.from(document.querySelectorAll('.post'));
+            
+            // Add event listeners after posts are loaded
+            addEventListenersToPosts();
+            
+        } catch (error) {
+            console.error('Error loading posts:', error);
+            showSamplePosts();
+        }
+    }
+
+    // Show sample posts if API fails
+    function showSamplePosts() {
+        const postsContainer = document.getElementById('posts-container');
+        const samplePosts = getFallbackPosts();
+        
+        postsContainer.innerHTML = '';
+        samplePosts.forEach(post => {
+            const postElement = createPostElement(post);
+            postsContainer.appendChild(postElement);
+        });
+        
+        // Store posts for voice navigation
+        communityVoice.posts = Array.from(document.querySelectorAll('.post'));
+        
+        addEventListenersToPosts();
+    }
+
+    // Create post element
+    function createPostElement(post) {
+        const postDiv = document.createElement('div');
+        postDiv.className = 'post';
+        postDiv.dataset.postId = post.id;
+        
+        const postTime = new Date(post.created_at).toLocaleString();
+        const isLiked = likedPosts[post.id] || false;
+        const likeClass = isLiked ? 'liked' : '';
+        const likeCount = isLiked ? (post.likes || 0) + 1 : (post.likes || 0);
+        
+        // Get comments for this post
+        const postComments = allComments[post.id] || [];
+        const commentsCount = postComments.length;
+        
+        postDiv.innerHTML = `
+            <div class="post-header">
+                <img src="${post.user_avatar}" alt="${post.user_name}">
+                <div class="post-header-content">
+                    <div class="post-user">${post.user_name}</div>
+                    <div class="post-time">${postTime}</div>
+                </div>
+            </div>
+            <div class="post-content">${post.content}</div>
+            ${post.image_url ? `<img src="${post.image_url}" class="post-image" alt="Post image">` : ''}
+            <div class="post-actions">
+                <button class="action-btn like-btn ${likeClass}" data-post-id="${post.id}">
+                    👍 ${likeCount}
+                </button>
+                <button class="action-btn comment-toggle-btn" data-post-id="${post.id}">
+                    💬 Comment
+                </button>
+            </div>
+            ${commentsCount > 0 ? `
+                <button class="show-comments-btn" data-post-id="${post.id}">
+                    View ${commentsCount} comment${commentsCount !== 1 ? 's' : ''}
+                </button>
+            ` : ''}
+            <div class="comments-section" id="comments-${post.id}">
+                <div class="comments" id="comments-list-${post.id}">
+                    ${postComments.map(comment => `
+                        <div class="comment">
+                            <div class="comment-header">
+                                <img src="${comment.user_avatar}" alt="${comment.user_name}">
+                                <div>
+                                    <div class="comment-user">${comment.user_name}</div>
+                                    <div class="comment-time">${new Date(comment.created_at).toLocaleString()}</div>
+                                </div>
+                            </div>
+                            <div class="comment-content">${comment.content}</div>
+                        </div>
+                    `).join('')}
+                </div>
+                <div class="comment-input">
+                    <input type="text" placeholder="Write a comment..." class="comment-text-input" data-post-id="${post.id}">
+                    <button class="submit-comment-btn" data-post-id="${post.id}">Post</button>
+                </div>
+            </div>
+        `;
+        
+        return postDiv;
+    }
+
+    // Add event listeners to all posts
+    function addEventListenersToPosts() {
+        // Like button listeners
+        document.querySelectorAll('.like-btn').forEach(btn => {
+            btn.addEventListener('click', handleLike);
+        });
+        
+        // Comment toggle button listeners
+        document.querySelectorAll('.comment-toggle-btn').forEach(btn => {
+            btn.addEventListener('click', toggleCommentSection);
+        });
+        
+        // Show comments button listeners
+        document.querySelectorAll('.show-comments-btn').forEach(btn => {
+            btn.addEventListener('click', toggleCommentSection);
+        });
+        
+        // Submit comment button listeners
+        document.querySelectorAll('.submit-comment-btn').forEach(btn => {
+            btn.addEventListener('click', handleCommentSubmit);
+        });
+        
+        // Enter key listeners for comment inputs
+        document.querySelectorAll('.comment-text-input').forEach(input => {
+            input.addEventListener('keypress', function(event) {
+                if (event.key === 'Enter') {
+                    handleCommentSubmit.call(this, event);
+                }
+            });
+        });
+    }
+
+    // Handle like functionality
+    async function handleLike(event) {
+        const likeBtn = event.currentTarget;
+        const postId = likeBtn.dataset.postId;
+        const isCurrentlyLiked = likeBtn.classList.contains('liked');
+        
+        try {
+            const result = await safeFetch('like_post.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    postId: postId,
+                    action: isCurrentlyLiked ? 'unlike' : 'like'
+                })
+            });
+
+            if (result.success) {
+                updateLikeUI(likeBtn, postId, isCurrentlyLiked, result.likes);
+            } else {
+                throw new Error(result.message || 'Like action failed');
+            }
+        } catch (error) {
+            console.warn('API like failed, using local update:', error);
+            // Fallback: Update locally
+            const currentText = likeBtn.textContent.trim();
+            const currentLikes = parseInt(currentText.split(' ')[1]) || 0;
+            const newLikes = isCurrentlyLiked ? currentLikes - 1 : currentLikes + 1;
+            
+            updateLikeUI(likeBtn, postId, isCurrentlyLiked, newLikes);
+        }
+    }
+
+    // Update like UI
+    function updateLikeUI(likeBtn, postId, isCurrentlyLiked, newLikes) {
+        likeBtn.innerHTML = `👍 ${newLikes}`;
+        likeBtn.classList.toggle('liked');
+        
+        // Update local storage
+        if (isCurrentlyLiked) {
+            delete likedPosts[postId];
+        } else {
+            likedPosts[postId] = true;
+        }
+        localStorage.setItem('likedPosts', JSON.stringify(likedPosts));
+    }
+
+    // Toggle comment section visibility
+    function toggleCommentSection(event) {
+        const postId = event.currentTarget.dataset.postId;
+        const commentsSection = document.getElementById(`comments-${postId}`);
+        
+        if (commentsSection) {
+            const isVisible = commentsSection.style.display === 'block';
+            commentsSection.style.display = isVisible ? 'none' : 'block';
+            
+            // Update button text for show-comments buttons
+            if (event.currentTarget.classList.contains('show-comments-btn')) {
+                const commentsCount = allComments[postId]?.length || 0;
+                event.currentTarget.textContent = isVisible ? 
+                    `View ${commentsCount} comment${commentsCount !== 1 ? 's' : ''}` : 
+                    'Hide comments';
+            }
+            
+            // Focus on comment input when opening
+            if (!isVisible) {
+                const commentInput = commentsSection.querySelector('.comment-text-input');
+                if (commentInput) {
+                    commentInput.focus();
+                }
+            }
+        }
+    }
+
+    // Handle comment submission
+    function handleCommentSubmit(event) {
+        let postId, commentInput;
+        
+        if (event.type === 'click') {
+            // Called from button click
+            postId = event.currentTarget.dataset.postId;
+            commentInput = document.querySelector(`.comment-text-input[data-post-id="${postId}"]`);
+        } else {
+            // Called from Enter key press
+            postId = event.target.dataset.postId;
+            commentInput = event.target;
+        }
+        
+        submitComment(postId, commentInput);
+    }
+
+    // Submit comment
+    async function submitComment(postId, commentInput) {
+        const content = commentInput.value.trim();
+        
+        if (!content) {
+            alert('Please write a comment before posting.');
+            return;
+        }
+
+        try {
+            const result = await safeFetch('add_comment.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    postId: postId,
+                    content: content
+                })
+            });
+
+            if (result.success) {
+                addCommentToUI(postId, result.comment);
+                commentInput.value = '';
+            } else {
+                throw new Error(result.message || 'Comment submission failed');
+            }
+        } catch (error) {
+            console.warn('API comment failed, using local storage:', error);
+            // Fallback: Save comment locally
+            const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{"name": "You"}');
+            const newComment = {
+                id: 'comment-' + Date.now(),
+                user_name: currentUser.name || 'You',
+                user_avatar: 'https://ui-avatars.com/api/?name=You&background=4a90e2&color=fff&size=30',
+                content: content,
+                created_at: new Date().toISOString()
+            };
+            
+            addCommentToUI(postId, newComment);
+            commentInput.value = '';
+        }
+    }
+
+    // Add comment to UI and storage
+    function addCommentToUI(postId, comment) {
+        console.log('Adding comment to post:', postId, comment);
+        
+        // Initialize comments array for this post if it doesn't exist
+        if (!allComments[postId]) {
+            allComments[postId] = [];
+        }
+        
+        // Add comment to storage
+        allComments[postId].push(comment);
+        localStorage.setItem('comments', JSON.stringify(allComments));
+        
+        // Update UI
+        const commentsList = document.getElementById(`comments-list-${postId}`);
+        if (commentsList) {
+            const commentElement = document.createElement('div');
+            commentElement.className = 'comment';
+            commentElement.innerHTML = `
+                <div class="comment-header">
+                    <img src="${comment.user_avatar}" alt="${comment.user_name}">
+                    <div>
+                        <div class="comment-user">${comment.user_name}</div>
+                        <div class="comment-time">${new Date(comment.created_at).toLocaleString()}</div>
+                    </div>
+                </div>
+                <div class="comment-content">${comment.content}</div>
+            `;
+            
+            commentsList.appendChild(commentElement);
+        }
+        
+        // Update "View comments" button or create it
+        updateCommentsButton(postId);
+        
+        // Ensure comments section is visible
+        const commentsSection = document.getElementById(`comments-${postId}`);
+        if (commentsSection) {
+            commentsSection.style.display = 'block';
+        }
+    }
+
+    // Update comments button
+    function updateCommentsButton(postId) {
+        const commentsCount = allComments[postId]?.length || 0;
+        let showCommentsBtn = document.querySelector(`.show-comments-btn[data-post-id="${postId}"]`);
+        
+        if (showCommentsBtn) {
+            // Update existing button
+            showCommentsBtn.textContent = `View ${commentsCount} comment${commentsCount !== 1 ? 's' : ''}`;
+        } else if (commentsCount > 0) {
+            // Create new button if comments exist but no button
+            const postElement = document.querySelector(`.post[data-post-id="${postId}"]`);
+            showCommentsBtn = document.createElement('button');
+            showCommentsBtn.className = 'show-comments-btn';
+            showCommentsBtn.dataset.postId = postId;
+            showCommentsBtn.textContent = `View ${commentsCount} comment${commentsCount !== 1 ? 's' : ''}`;
+            showCommentsBtn.addEventListener('click', toggleCommentSection);
+            
+            // Insert after post actions
+            const postActions = postElement.querySelector('.post-actions');
+            postActions.parentNode.insertBefore(showCommentsBtn, postActions.nextSibling);
+        }
+    }
+
+    // Setup post creation handlers
+    function setupPostHandlers() {
+        const postBtn = document.getElementById('post-btn');
+        const postCaption = document.getElementById('post-caption');
+        const postImage = document.getElementById('post-image');
+        const imagePreview = document.getElementById('image-preview');
+
+        // Image preview
+        postImage.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    imagePreview.src = e.target.result;
+                    imagePreview.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Create post
+        postBtn.addEventListener('click', async function() {
+            const caption = postCaption.value.trim();
+            
+            if (!caption) {
+                alert('Please add some text to your post.');
+                return;
+            }
+
+            try {
+                const result = await safeFetch('create_post.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ caption: caption })
+                });
+
+                if (result.success) {
+                    postCaption.value = '';
+                    postImage.value = '';
+                    imagePreview.style.display = 'none';
+                    
+                    // FIX: Immediately add the new post to display
+                    addPostToDisplay(result.post);
+                    
+                    // Also reload posts to ensure consistency
+                    setTimeout(() => loadPosts(), 500);
+                    
+                    // NEW: After creating post, automatically read it and offer options
+                    if (communityVoice.active) {
+                        setTimeout(() => {
+                            const newPost = document.querySelector(`.post[data-post-id="${result.post.id}"]`);
+                            if (newPost) {
+                                // Find the index of the new post
+                                const allPosts = Array.from(document.querySelectorAll('.post'));
+                                const newIndex = allPosts.findIndex(post => post.dataset.postId === result.post.id);
+                                if (newIndex !== -1) {
+                                    navigateToPost(newIndex);
+                                    communitySpeak("Your post has been published! Say 'like post' to like it, 'comment' to add a comment, or 'next post' to continue browsing.");
+                                }
+                            }
+                        }, 1000);
+                    }
+                } else {
+                    throw new Error(result.message || 'Post creation failed');
+                }
+            } catch (error) {
+                console.warn('API post creation failed, creating locally:', error);
+                createLocalPost(caption);
+            }
+        });
+    }
+
+    // Create local post for demo
+    function createLocalPost(caption) {
+        const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{"name": "You"}');
+        const localPost = {
+            id: 'local-' + Date.now(),
+            user_name: currentUser.name || 'You',
+            user_avatar: 'https://ui-avatars.com/api/?name=You&background=4a90e2&color=fff&size=40',
+            content: caption,
+            created_at: new Date().toISOString(),
+            likes: 0,
+            image_url: null
+        };
+        addPostToDisplay(localPost);
+        
+        // Clear form
+        document.getElementById('post-caption').value = '';
+        document.getElementById('post-image').value = '';
+        document.getElementById('image-preview').style.display = 'none';
+        
+        // NEW: After creating post, automatically read it and offer options
+        if (communityVoice.active) {
+            setTimeout(() => {
+                const newPost = document.querySelector(`.post[data-post-id="${localPost.id}"]`);
+                if (newPost) {
+                    // Find the index of the new post
+                    const allPosts = Array.from(document.querySelectorAll('.post'));
+                    const newIndex = allPosts.findIndex(post => post.dataset.postId === localPost.id);
+                    if (newIndex !== -1) {
+                        navigateToPost(newIndex);
+                        communitySpeak("Your post has been published! Say 'like post' to like it, 'comment' to add a comment, or 'next post' to continue browsing.");
+                    }
+                }
+            }, 1000);
+        }
+    }
+
+    // Add post to display
+    function addPostToDisplay(post) {
+        const postsContainer = document.getElementById('posts-container');
+        const postElement = createPostElement(post);
+        postsContainer.insertBefore(postElement, postsContainer.firstChild);
+        
+        // Update community voice posts array
+        communityVoice.posts = Array.from(document.querySelectorAll('.post'));
+        
+        addEventListenersToPosts();
+    }
+
+    // COMMUNITY VOICE NAVIGATION FUNCTIONS
+
+    // COMPLETELY STOP MAIN VOICE SYSTEM
+    function stopMainVoiceSystemCompletely() {
+        console.log('Stopping main voice system completely...');
+        
+        // Stop main voice mode
+        if (typeof window.stopVoiceMode === 'function') {
+            window.stopVoiceMode();
+        }
+        
+        // Stop any speech synthesis
+        if (window.speechSynthesis) {
+            window.speechSynthesis.cancel();
+        }
+        
+        // Disable main voice commands
+        window.voiceModeActive = false;
+        
+        // Hide main voice feedback
+        const speechFeedback = document.getElementById('speech-feedback');
+        if (speechFeedback) {
+            speechFeedback.style.display = 'none';
+        }
+        
+        // Reset main voice button
+        const voiceCmdBtn = document.getElementById('voice-command-toggle');
+        if (voiceCmdBtn) {
+            voiceCmdBtn.textContent = "🎤 Voice Commands";
+            voiceCmdBtn.style.backgroundColor = "";
+        }
+        
+        console.log('Main voice system stopped completely');
+    }
+
+    function startCommunityVoiceNavigation() {
+        console.log('Starting COMMUNITY voice navigation...');
+        
+        // Ensure main voice is completely stopped
+        stopMainVoiceSystemCompletely();
+        
+        communityVoice.active = true;
+        
+        // Update UI
+        document.getElementById('voice-navigation-indicator').style.display = 'flex';
+        document.getElementById('voice-navigation-inactive').style.display = 'none';
+        document.getElementById('community-voice-indicator').style.display = 'block';
+        document.getElementById('voice-toggle-btn').textContent = '🔇 Turn Off Community Voice';
+        document.getElementById('voice-toggle-btn').classList.remove('off');
+        
+        // Save preference
+        localStorage.setItem('communityVoiceEnabled', 'true');
+        
+        // Wait a moment before starting voice recognition
+        setTimeout(() => {
+            // Start voice recognition
+            startCommunityVoiceRecognition();
+            
+            // Start with first post
+            if (communityVoice.posts.length > 0) {
+                navigateToPost(0);
+                communitySpeak("Welcome to the AccessAbility community! I will guide you through the posts. Say 'next post' to continue, 'like post' to like, 'comment' to add a voice comment, or 'create post' to create a post with speech. Say 'help' for all commands.");
+            } else {
+                communitySpeak("Welcome to the AccessAbility community! Loading posts...");
+            }
+        }, 1000);
+    }
+
+    function stopCommunityVoiceNavigation() {
+        console.log('Stopping COMMUNITY voice navigation...');
+        communityVoice.active = false;
+        
+        // Stop voice recognition
+        stopCommunityVoiceRecognition();
+        
+        // Update UI
+        document.getElementById('voice-navigation-indicator').style.display = 'none';
+        document.getElementById('voice-navigation-inactive').style.display = 'flex';
+        document.getElementById('community-voice-indicator').style.display = 'none';
+        document.getElementById('voice-toggle-btn').textContent = '🎤 Turn On Community Voice';
+        document.getElementById('voice-toggle-btn').classList.add('off');
+        
+        // Save preference
+        localStorage.setItem('communityVoiceEnabled', 'false');
+        
+        communitySpeak("Community voice navigation stopped.");
+        
+        // Remove active class from all posts
+        communityVoice.posts.forEach(post => post.classList.remove('active'));
+        
+        // Reset states
+        communityVoice.isCreatingPost = false;
+        communityVoice.currentAction = null;
+        communityVoice.postContent = '';
+        communityVoice.commentContent = '';
+        communityVoice.currentPostId = null;
+    }
+
+    function toggleCommunityVoiceNavigation() {
+        if (communityVoice.active) {
+            stopCommunityVoiceNavigation();
+        } else {
+            startCommunityVoiceNavigation();
+        }
+    }
+
+    function showVoiceOffState() {
+        document.getElementById('voice-navigation-indicator').style.display = 'none';
+        document.getElementById('voice-navigation-inactive').style.display = 'flex';
+        document.getElementById('community-voice-indicator').style.display = 'none';
+        document.getElementById('voice-toggle-btn').textContent = '🎤 Turn On Community Voice';
+        document.getElementById('voice-toggle-btn').classList.add('off');
+    }
+
+    // Community Voice Recognition with better error handling
+    function startCommunityVoiceRecognition() {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRecognition) {
+            console.error('Speech recognition not supported');
+            communitySpeak("Speech recognition is not supported in your browser.");
+            return;
+        }
+
+        // Stop any existing recognition first
+        stopCommunityVoiceRecognition();
+
+        communityVoice.recognition = new SpeechRecognition();
+        communityVoice.recognition.continuous = true;
+        communityVoice.recognition.interimResults = false;
+        communityVoice.recognition.lang = 'en-US';
+
+        communityVoice.recognition.onstart = function() {
+            console.log('Community voice recognition started successfully');
+            communityVoice.isListening = true;
+        };
+
+        communityVoice.recognition.onresult = function(event) {
+            const transcript = event.results[event.results.length - 1][0].transcript.toLowerCase().trim();
+            console.log('Community voice heard:', transcript);
+            
+            if (communityVoice.active && !communityVoice.isSpeaking) {
+                processCommunityVoiceCommand(transcript);
+            }
+        };
+
+        communityVoice.recognition.onerror = function(event) {
+            console.error('Community voice recognition error:', event.error);
+            
+            if (event.error === 'not-allowed') {
+                communitySpeak("Microphone permission denied. Please allow microphone access for voice commands.");
+                return;
+            }
+            
+            if (event.error === 'aborted') {
+                console.log('Community voice recognition was aborted (expected during speech)');
+                return;
+            }
+            
+            // Restart recognition after error (with delay)
+            setTimeout(() => {
+                if (communityVoice.active && !communityVoice.isSpeaking) {
+                    console.log('Restarting community voice recognition after error...');
+                    startCommunityVoiceRecognition();
+                }
+            }, 3000);
+        };
+
+        communityVoice.recognition.onend = function() {
+            console.log('Community voice recognition ended');
+            communityVoice.isListening = false;
+            
+            // Only restart if we're still active and not speaking
+            setTimeout(() => {
+                if (communityVoice.active && !communityVoice.isSpeaking && !communityVoice.recognition) {
+                    console.log('Restarting community voice recognition...');
+                    startCommunityVoiceRecognition();
+                }
+            }, 1000);
+        };
+
+        try {
+            communityVoice.recognition.start();
+            console.log('Community voice recognition start attempted');
+        } catch (error) {
+            console.error('Error starting community voice recognition:', error);
+            
+            // Retry after delay
+            setTimeout(() => {
+                if (communityVoice.active) {
+                    startCommunityVoiceRecognition();
+                }
+            }, 2000);
+        }
+    }
+
+    function stopCommunityVoiceRecognition() {
+        if (communityVoice.recognition) {
+            try {
+                communityVoice.recognition.onend = null; // Prevent restart
+                communityVoice.recognition.stop();
+                console.log('Community voice recognition stopped');
+            } catch (error) {
+                console.error('Error stopping community voice recognition:', error);
+            }
+            communityVoice.recognition = null;
+        }
+        communityVoice.isListening = false;
+    }
+
+    // NEW FUNCTION: Read comments aloud
+    function readComments(postId) {
+        const comments = allComments[postId] || [];
+        if (comments.length === 0) {
+            communitySpeak("There are no comments on this post yet.");
+            return;
+        }
+        
+        let commentsText = `This post has ${comments.length} comment${comments.length !== 1 ? 's' : ''}. `;
+        
+        comments.forEach((comment, index) => {
+            commentsText += `Comment ${index + 1} by ${comment.user_name}: ${comment.content}. `;
+        });
+        
+        communitySpeak(commentsText);
+    }
+
+    // NEW FUNCTION: Read all posts overview
+    function readAllPostsOverview() {
+        if (communityVoice.posts.length === 0) {
+            communitySpeak("There are no posts in the community yet.");
+            return;
+        }
+        
+        let overview = `There are ${communityVoice.posts.length} posts in the community. `;
+        
+        communityVoice.posts.forEach((post, index) => {
+            const userName = post.querySelector('.post-user').textContent;
+            const content = post.querySelector('.post-content').textContent.substring(0, 100) + '...';
+            const likes = post.querySelector('.like-btn').textContent;
+            
+            overview += `Post ${index + 1} by ${userName}: ${content}. ${likes}. `;
+        });
+        
+        overview += "Say 'next post' to start browsing, or 'create post' to make your own post.";
+        communitySpeak(overview);
+    }
+
+    // SPEECH-TO-TEXT FUNCTIONS
+
+    function startCommentWithSpeech(postElement) {
+        const postId = postElement.dataset.postId;
+        const commentBtn = postElement.querySelector('.comment-toggle-btn');
+        
+        if (commentBtn) {
+            commentBtn.click();
+            communitySpeak("Please speak your comment now. I will convert your speech to text. Say 'post comment' when you're done, or 'cancel' to cancel.");
+            
+            // Open comments section and focus
+            setTimeout(() => {
+                const commentsSection = document.getElementById(`comments-${postId}`);
+                if (commentsSection) {
+                    commentsSection.style.display = 'block';
+                    const commentInput = commentsSection.querySelector('.comment-text-input');
+                    if (commentInput) {
+                        commentInput.focus();
+                        commentInput.classList.add('speech-mode-active');
+                        
+                        // Start listening for comment content
+                        communityVoice.currentAction = 'commenting';
+                        communityVoice.currentPostId = postId;
+                        communityVoice.commentContent = '';
+                    }
+                }
+            }, 500);
+        }
+    }
+
+    function startPostCreationWithSpeech() {
+        communityVoice.isCreatingPost = true;
+        communityVoice.postContent = '';
+        document.getElementById('post-caption').focus();
+        document.getElementById('post-caption').value = '';
+        document.getElementById('post-caption').classList.add('speech-mode-active');
+        
+        communitySpeak("Starting post creation. Please speak your post content now. I will convert your speech to text. Say 'post it' when you're done, or 'cancel post' to cancel.");
+        
+        // Set current action
+        communityVoice.currentAction = 'creating_post';
+    }
+
+    function processCommunityVoiceCommand(command) {
+        if (!communityVoice.active) return false;
+        
+        const currentPost = communityVoice.posts[communityVoice.currentPostIndex];
+        const postId = currentPost?.dataset.postId;
+
+        console.log('Processing COMMUNITY command:', command, 'Current action:', communityVoice.currentAction);
+        
+        // Handle post creation flow
+        if (communityVoice.isCreatingPost) {
+            return handlePostCreationFlow(command);
+        }
+        
+        // Handle commenting flow
+        if (communityVoice.currentAction === 'commenting') {
+            return handleCommentingFlow(command);
+        }
+        
+        // Regular navigation commands
+        switch(command) {
+            case 'next post':
+            case 'next':
+                navigateToPost(communityVoice.currentPostIndex + 1);
+                return true;
+                
+            case 'previous post':
+            case 'previous':
+            case 'back':
+                navigateToPost(communityVoice.currentPostIndex - 1);
+                return true;
+                
+            case 'like post':
+            case 'like':
+                if (currentPost) {
+                    const likeBtn = currentPost.querySelector('.like-btn');
+                    if (likeBtn) {
+                        likeBtn.click();
+                        communitySpeak("Post liked");
+                    }
+                }
+                return true;
+                
+            case 'comment':
+            case 'add comment':
+            case 'make comment':
+                if (currentPost) {
+                    startCommentWithSpeech(currentPost);
+                }
+                return true;
+                
+            case 'read comments':
+            case 'view comments':
+                if (currentPost) {
+                    readComments(postId);
+                }
+                return true;
+                
+            case 'view posts':
+            case 'read posts':
+            case 'show posts':
+                readAllPostsOverview();
+                return true;
+                
+            case 'skip':
+            case 'skip post':
+                communitySpeak("Skipping to next post");
+                navigateToPost(communityVoice.currentPostIndex + 1);
+                return true;
+                
+            case 'create post':
+            case 'new post':
+            case 'make post':
+            case 'share post':
+                startPostCreationWithSpeech();
+                return true;
+                
+            case 'help':
+            case 'commands':
+                toggleHelp();
+                communitySpeak("Showing available voice commands");
+                return true;
+                
+            case 'stop community':
+            case 'stop navigation':
+            case 'exit community':
+            case 'turn off voice':
+                stopCommunityVoiceNavigation();
+                return true;
+                
+            case 'turn on voice':
+                startCommunityVoiceNavigation();
+                return true;
+                
+            case 'read post':
+            case 'read again':
+                if (currentPost) {
+                    readCurrentPost();
+                }
+                return true;
+                
+            default:
+                // If we're in a special mode, treat as content
+                if (communityVoice.currentAction === 'commenting') {
+                    return handleCommentingFlow(command);
+                }
+                if (communityVoice.isCreatingPost) {
+                    return handlePostCreationFlow(command);
+                }
+                
+                // Check if this might be a post content command
+                if (command.includes('my post is') || command.includes('i want to say')) {
+                    startPostCreationWithSpeech();
+                    // Extract the content from the command
+                    const content = command.replace(/my post is|i want to say/i, '').trim();
+                    if (content) {
+                        communityVoice.postContent = content;
+                        document.getElementById('post-caption').value = content;
+                        communitySpeak(`Post content added: "${content}". Say 'post it' to publish or add more to your post.`);
+                    }
+                    return true;
+                }
+                return false;
+        }
+    }
+
+    function handleCommentingFlow(command) {
+        const postId = communityVoice.currentPostId;
+        
+        switch(command) {
+            case 'post comment':
+            case 'post it':
+            case 'submit comment':
+            case 'done':
+                if (communityVoice.commentContent && communityVoice.commentContent.trim()) {
+                    // Find the comment input and submit
+                    const commentInput = document.querySelector(`.comment-text-input[data-post-id="${postId}"]`);
+                    const submitBtn = document.querySelector(`.submit-comment-btn[data-post-id="${postId}"]`);
+                    
+                    if (commentInput && submitBtn) {
+                        commentInput.value = communityVoice.commentContent;
+                        commentInput.classList.remove('speech-mode-active');
+                        submitBtn.click();
+                        communitySpeak("Comment posted successfully!");
+                        
+                        // Reset commenting state
+                        communityVoice.currentAction = null;
+                        communityVoice.currentPostId = null;
+                        communityVoice.commentContent = '';
+                    }
+                } else {
+                    communitySpeak("Please add some content to your comment first. Speak your comment and then say 'post comment'.");
+                }
+                return true;
+                
+            case 'cancel':
+            case 'cancel comment':
+            case 'stop':
+                communitySpeak("Comment cancelled.");
+                communityVoice.currentAction = null;
+                communityVoice.currentPostId = null;
+                communityVoice.commentContent = '';
+                
+                // Remove speech mode styling
+                const commentInput = document.querySelector(`.comment-text-input[data-post-id="${postId}"]`);
+                if (commentInput) {
+                    commentInput.classList.remove('speech-mode-active');
+                }
+                return true;
+                
+            case 'read comment':
+            case 'what did i say':
+                if (communityVoice.commentContent) {
+                    communitySpeak(`Current comment: ${communityVoice.commentContent}`);
+                } else {
+                    communitySpeak("No comment content yet. Please speak your comment.");
+                }
+                return true;
+                
+            case 'clear comment':
+            case 'start over':
+                communityVoice.commentContent = '';
+                const commentInputClear = document.querySelector(`.comment-text-input[data-post-id="${postId}"]`);
+                if (commentInputClear) {
+                    commentInputClear.value = '';
+                }
+                communitySpeak("Comment cleared. Please speak your comment again.");
+                return true;
+                
+            default:
+                // Add speech to comment content
+                if (command) {
+                    communityVoice.commentContent += ' ' + command;
+                    
+                    // Update the comment input visually
+                    const commentInput = document.querySelector(`.comment-text-input[data-post-id="${postId}"]`);
+                    if (commentInput) {
+                        commentInput.value = communityVoice.commentContent;
+                    }
+                    
+                    communitySpeak(`Added to comment: "${command}". Current comment: "${communityVoice.commentContent}". Say 'post comment' when done or continue speaking.`);
+                }
+                return true;
+        }
+    }
+
+    function handlePostCreationFlow(command) {
+        switch(command) {
+            case 'post it':
+            case 'publish post':
+            case 'submit post':
+            case 'post':
+            case 'done':
+                if (communityVoice.postContent && communityVoice.postContent.trim()) {
+                    document.getElementById('post-caption').value = communityVoice.postContent;
+                    document.getElementById('post-caption').classList.remove('speech-mode-active');
+                    document.getElementById('post-btn').click();
+                    communitySpeak("Your post has been published successfully!");
+                    communityVoice.isCreatingPost = false;
+                    communityVoice.postContent = '';
+                    communityVoice.currentAction = null;
+                } else {
+                    communitySpeak("Please add some content to your post first. Speak your post content and then say 'post it'.");
+                }
+                return true;
+                
+            case 'cancel post':
+            case 'cancel':
+            case 'stop post':
+                communitySpeak("Post creation cancelled.");
+                communityVoice.isCreatingPost = false;
+                communityVoice.postContent = '';
+                communityVoice.currentAction = null;
+                document.getElementById('post-caption').value = '';
+                document.getElementById('post-caption').classList.remove('speech-mode-active');
+                return true;
+                
+            case 'read post':
+            case 'what did i say':
+                if (communityVoice.postContent) {
+                    communitySpeak(`Current post content: ${communityVoice.postContent}`);
+                } else {
+                    communitySpeak("No post content yet. Please speak your post content.");
+                }
+                return true;
+                
+            case 'clear post':
+            case 'start over':
+                communityVoice.postContent = '';
+                document.getElementById('post-caption').value = '';
+                communitySpeak("Post content cleared. Please speak your post content again.");
+                return true;
+                
+            default:
+                // Add speech to post content
+                if (command) {
+                    communityVoice.postContent += ' ' + command;
+                    document.getElementById('post-caption').value = communityVoice.postContent;
+                    communitySpeak(`Added to post: "${command}". Current content: "${communityVoice.postContent}". Say 'post it' when done or continue speaking.`);
+                }
+                return true;
+        }
+    }
+
+    function navigateToPost(index) {
+        // Remove active class from all posts
+        communityVoice.posts.forEach(post => post.classList.remove('active'));
+        
+        // Validate index
+        if (index < 0) index = 0;
+        if (index >= communityVoice.posts.length) index = communityVoice.posts.length - 1;
+        
+        communityVoice.currentPostIndex = index;
+        const currentPost = communityVoice.posts[index];
+        
+        if (currentPost) {
+            // Add active class
+            currentPost.classList.add('active');
+            
+            // Scroll to post
+            currentPost.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            
+            // Read post content
+            readCurrentPost();
+        }
+    }
+
+    function readCurrentPost() {
+        const currentPost = communityVoice.posts[communityVoice.currentPostIndex];
+        if (currentPost) {
+            const userName = currentPost.querySelector('.post-user').textContent;
+            const content = currentPost.querySelector('.post-content').textContent;
+            const likes = currentPost.querySelector('.like-btn').textContent;
+            const commentsCount = allComments[currentPost.dataset.postId]?.length || 0;
+            
+            communitySpeak(`Post ${communityVoice.currentPostIndex + 1} of ${communityVoice.posts.length}. By ${userName}. ${content}. ${likes}. ${commentsCount} comment${commentsCount !== 1 ? 's' : ''}. Say 'like post' to like, 'comment' to add a voice comment, 'read comments' to hear comments, or 'next post' to continue.`);
+        }
+    }
+
+    // SEPARATE SPEECH FUNCTION to avoid conflicts with main.js
+    function communitySpeak(text) {
+        if (!('speechSynthesis' in window)) return;
+        
+        console.log('Community speaking:', text);
+        
+        // Stop any ongoing speech first
+        if (window.speechSynthesis.speaking) {
+            window.speechSynthesis.cancel();
+        }
+        
+        // Stop community voice recognition during speech
+        stopCommunityVoiceRecognition();
+        
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.rate = 0.9;
+        utterance.pitch = 1;
+        utterance.volume = 0.8;
+        
+        communityVoice.isSpeaking = true;
+        
+        utterance.onstart = function() {
+            console.log('Community speech started successfully');
+        };
+        
+        utterance.onend = function() {
+            console.log('Community speech ended');
+            communityVoice.isSpeaking = false;
+            
+            // Restart voice recognition after speech ends
+            setTimeout(() => {
+                if (communityVoice.active && !communityVoice.isSpeaking) {
+                    console.log('Restarting voice recognition after speech');
+                    startCommunityVoiceRecognition();
+                }
+            }, 500);
+        };
+        
+        utterance.onerror = function(event) {
+            console.log('Community speech synthesis error:', event.error);
+            communityVoice.isSpeaking = false;
+            
+            // Restart voice recognition after speech error
+            setTimeout(() => {
+                if (communityVoice.active && !communityVoice.isSpeaking) {
+                    startCommunityVoiceRecognition();
+                }
+            }, 500);
+        };
+        
+        // Small delay to ensure clean start
+        setTimeout(() => {
+            window.speechSynthesis.speak(utterance);
+        }, 100);
+    }
+
+    function toggleHelp() {
+        const help = document.getElementById('voice-command-help');
+        help.style.display = help.style.display === 'block' ? 'none' : 'block';
+    }
+
+    // Initialize when page loads
+    document.addEventListener('DOMContentLoaded', function() {
+        const user = checkAuth();
+        if (user) {
+            console.log('User authenticated:', user);
+            
+            // STOP MAIN VOICE MODE IMMEDIATELY
+            stopMainVoiceSystemCompletely();
+            
+            // Setup spacebar shortcut
+            setupSpacebarShortcut();
+            
+            loadPosts();
+            setupPostHandlers();
+            
+            // REMOVED: Auto-start community voice navigation
+            
+            // Add help toggle button
+            const helpBtn = document.createElement('button');
+            helpBtn.textContent = 'Community Voice Help';
+            helpBtn.className = 'btn btn-outline';
+            helpBtn.style.position = 'fixed';
+            helpBtn.style.bottom = '20px';
+            helpBtn.style.left = '20px';
+            helpBtn.style.zIndex = '1000';
+            helpBtn.onclick = toggleHelp;
+            document.body.appendChild(helpBtn);
+        }
+    });
+  </script>
+</body>
+</html>
